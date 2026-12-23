@@ -1,0 +1,270 @@
+// The demo's state and all its maths.
+// Two choices drive everything: which Harbour House value is used, and
+// whether the new statement was added. Every figure on screen comes from here.
+// Money is in whole thousands of pounds.
+
+import {
+  AS_OF,
+  harbourValues,
+  holdings as baseHoldings,
+  loans,
+  netWorthHistory,
+  newStatement,
+  octoberNetWorth,
+  otherProperties,
+  privateFundsWithinYear,
+  statementsOnFile,
+  type Holding,
+  type HoldingId,
+  type Kind,
+  type Owner,
+  type Status,
+} from "../data/marlowe";
+
+/** "open" means Harbour House is still disputed, whether or not someone chose to leave it so. */
+export type HarbourChoice = "open" | "appraisal" | "lender";
+export type StatementChoice = "none" | "added";
+
+export interface StoryState {
+  harbour: HarbourChoice;
+  statement: StatementChoice;
+}
+
+export const startState: StoryState = { harbour: "open", statement: "none" };
+
+/** A holding as it stands in a given state, with its change since October. */
+export interface LiveHolding extends Holding {
+  /** Change since 31 October, thousands of pounds. null when there is no value. */
+  change: number | null;
+  /** Value before the new statement, shown as "was £31.50m". Only set once it changed. */
+  was?: number;
+}
+
+/** Share of a total as a whole percent, rounded on its own. */
+export function percentOf(part: number, total: number): number {
+  if (total <= 0) return 0;
+  return Math.round((part * 100) / total);
+}
+
+/** Every holding as it stands in this state. */
+export function holdingsFor(state: StoryState): LiveHolding[] {
+  return baseHoldings.map((h) => {
+    let live: LiveHolding = { ...h, change: null };
+
+    if (h.id === "harbour") {
+      if (state.harbour === "lender") {
+        const v = harbourValues.lender;
+        live = { ...live, value: v.value, source: v.source, dated: v.dated, status: "verified" };
+      } else if (state.harbour === "appraisal") {
+        live = { ...live, status: "estimated" };
+      }
+    }
+
+    if (h.id === newStatement.holding && state.statement === "added") {
+      live = {
+        ...live,
+        value: newStatement.closing,
+        source: newStatement.source,
+        dated: newStatement.dated,
+        status: "verified",
+        was: h.value ?? undefined,
+      };
+    }
+
+    live.change = live.value === null || live.october === null ? null : live.value - live.october;
+    return live;
+  });
+}
+
+/** Holdings that have a value. The boat is listed but never counted. */
+export function counted(list: LiveHolding[]): LiveHolding[] {
+  return list.filter((h) => h.value !== null);
+}
+
+function sum(list: { value: number | null }[]): number {
+  return list.reduce((total, h) => total + (h.value ?? 0), 0);
+}
+
+export const totalLoans = loans.reduce((total, l) => total + l.amount, 0);
+
+export type CountedStatus = Exclude<Status, "none">;
+export const countedStatuses: CountedStatus[] = ["verified", "estimated", "disputed", "outdated"];
+
+export interface Amount {
+  amount: number;
+  /** Whole percent of everything owned. */
+  percent: number;
+}
+
+/** Monthly net worth, with November worked out from the state. */
+export function netWorthByMonth(state: StoryState) {
+  return [...netWorthHistory, { month: "Nov", year: 2026, value: summarise(state).netWorth }];
+}
+
+/** The rows on the Overview: the three other properties share one row. */
+export function overviewRows(state: StoryState): LiveHolding[] {
+  const list = counted(holdingsFor(state));
+  const grouped = list.filter((h) => h.group === "otherProperties");
+  const rows: LiveHolding[] = [];
+  for (const h of list) {
+    if (h.group !== "otherProperties") {
+      rows.push(h);
+    } else if (h === grouped[0]) {
+      rows.push({
+        ...h,
+        name: otherProperties.name,
+        source: otherProperties.source,
+        value: sum(grouped),
+        october: grouped.reduce((t, g) => t + (g.october ?? 0), 0),
+        change: grouped.reduce((t, g) => t + (g.change ?? 0), 0),
+      });
+    }
+  }
+  return rows;
+}
+
+/** Total value of counted holdings grouped by kind or owner, in first-seen order. */
+export function groupTotals(list: LiveHolding[], by: "kind" | "owner") {
+  const totals = new Map<Kind | Owner, number>();
+  for (const h of counted(list)) {
+    const key = h[by];
+    totals.set(key, (totals.get(key) ?? 0) + (h.value ?? 0));
+  }
+  return [...totals].map(([name, amount]) => ({ name, amount }));
+}
+
+/** Months between a document's date and AS_OF, with part months as a fraction. */
+export function ageInMonths(dated: string, asOf: string = AS_OF): number {
+  const [y1, m1, d1] = dated.split("-").map(Number);
+  const [y2, m2, d2] = asOf.split("-").map(Number);
+  const daysInMonth = new Date(Date.UTC(y2, m2, 0)).getUTCDate();
+  return (y2 - y1) * 12 + (m2 - m1) + (d2 - d1) / daysInMonth;
+}
+
+export interface ReviewItem {
+  id: HoldingId;
+  status: Status;
+  /** Value in doubt, or null when there is no value. */
+  value: number | null;
+}
+
+/** Everything on the review list, the biggest effect on net worth first. */
+export function reviewItems(state: StoryState): ReviewItem[] {
+  return holdingsFor(state)
+    .filter((h) => h.status === "disputed" || h.status === "outdated" || h.status === "none")
+    .map((h) => ({ id: h.id, status: h.status, value: h.value }))
+    .sort((a, b) => (b.value ?? -1) - (a.value ?? -1));
+}
+
+/** All the figures for one state. */
+export function summarise(state: StoryState) {
+  const all = holdingsFor(state);
+  const valued = counted(all);
+  const owned = sum(valued);
+  const netWorth = owned - totalLoans;
+  const share = (amount: number): Amount => ({ amount, percent: percentOf(amount, owned) });
+
+  const byStatus = Object.fromEntries(
+    countedStatuses.map((s) => [s, share(sum(valued.filter((h) => h.status === s)))]),
+  ) as Record<CountedStatus, Amount>;
+
+  const sameDay = sum(valued.filter((h) => h.timeToCash === "sameDay"));
+  const withinMonth = sum(valued.filter((h) => h.timeToCash === "withinMonth"));
+  const withinYear = privateFundsWithinYear;
+  const longer = owned - sameDay - withinMonth - withinYear;
+
+  const moved = valued.filter((h) => (h.change ?? 0) !== 0);
+  const up = moved.filter((h) => (h.change ?? 0) > 0);
+  const down = moved.filter((h) => (h.change ?? 0) < 0);
+  const changeOf = (list: LiveHolding[]) => list.reduce((t, h) => t + (h.change ?? 0), 0);
+
+  const review = reviewItems(state);
+  const inDoubt = sum(review);
+
+  return {
+    holdingCount: all.length,
+    valuedCount: valued.length,
+    unvaluedCount: all.length - valued.length,
+    owned,
+    loans: share(totalLoans),
+    netWorth,
+    sinceOctober: netWorth - octoberNetWorth,
+    byStatus,
+    /** Share backed by a recent document. */
+    proven: byStatus.verified,
+    cashWithinMonth: share(sameDay + withinMonth),
+    timeToCash: { sameDay, withinMonth, withinYear, longer },
+    owners: groupTotals(all, "owner"),
+    statements: statementsOnFile + (state.statement === "added" ? 1 : 0),
+    review: { count: review.length, inDoubt: share(inDoubt) },
+    changes: {
+      /** One step per holding that moved, in the order the holdings are listed. */
+      steps: moved.map((h) => ({ id: h.id, name: h.name, change: h.change ?? 0 })),
+      up: { amount: changeOf(up), count: up.length },
+      down: { amount: changeOf(down), count: down.length },
+      unmoved: valued.filter((h) => (h.change ?? 0) === 0),
+    },
+  };
+}
+
+export type Summary = ReturnType<typeof summarise>;
+
+/** Check the statement's figures add up, given the reading of the faint figure. */
+export function checkStatement(distributions: number) {
+  const s = newStatement;
+  const computed = s.opening + s.contributions - distributions + s.gain;
+  const gap = Math.abs(computed - s.closing);
+  return { computed, closing: s.closing, gap, addsUp: gap === 0 };
+}
+
+// Saving the state between pages and a refresh. Storage can fail
+// (private browsing, blocked storage), so every call is wrapped and the
+// demo carries on without it.
+
+export const STORAGE_KEY = "wealth-concept-story";
+
+type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+function defaultStorage(): StorageLike | undefined {
+  try {
+    return typeof window === "undefined" ? undefined : window.sessionStorage;
+  } catch {
+    return undefined;
+  }
+}
+
+function isState(value: unknown): value is StoryState {
+  if (typeof value !== "object" || value === null) return false;
+  const v = value as Record<string, unknown>;
+  return (
+    (v.harbour === "open" || v.harbour === "appraisal" || v.harbour === "lender") &&
+    (v.statement === "none" || v.statement === "added")
+  );
+}
+
+export function readState(storage: StorageLike | undefined = defaultStorage()): StoryState {
+  try {
+    const raw = storage?.getItem(STORAGE_KEY);
+    if (!raw) return startState;
+    const parsed: unknown = JSON.parse(raw);
+    return isState(parsed) ? { harbour: parsed.harbour, statement: parsed.statement } : startState;
+  } catch {
+    return startState;
+  }
+}
+
+export function writeState(state: StoryState, storage: StorageLike | undefined = defaultStorage()) {
+  try {
+    storage?.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Carry on without saving.
+  }
+}
+
+export function clearState(storage: StorageLike | undefined = defaultStorage()) {
+  try {
+    storage?.removeItem(STORAGE_KEY);
+  } catch {
+    // Nothing to clear.
+  }
+}
