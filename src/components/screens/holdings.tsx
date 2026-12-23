@@ -50,16 +50,25 @@ export function Holdings() {
   const [query, setQuery] = useState("");
   const [by, setBy] = useState<GroupBy>("kind");
   const search = useRef<HTMLInputElement>(null);
-  // "Find a holding" and ⌘K or Ctrl K land here with ?find=1, or send FIND_EVENT
-  // when Holdings is already open: focus the search either way.
+  // "Find a holding" in the command menu lands here with ?find=1, or ?find= and
+  // a holding's name, or sends FIND_EVENT when Holdings is already open. Focus
+  // the search either way, filled in with the name when there is one.
   useEffect(() => {
-    const focus = () => search.current?.focus({ preventScroll: true });
-    if (new URLSearchParams(window.location.search).has("find")) {
-      focus();
+    const find = (text: string) => {
+      if (text) {
+        setFilter("all");
+        setQuery(text);
+      }
+      search.current?.focus({ preventScroll: true });
+    };
+    const asked = new URLSearchParams(window.location.search).get("find");
+    if (asked !== null) {
+      find(asked === "1" ? "" : asked);
       window.history.replaceState(window.history.state, "", "/holdings");
     }
-    window.addEventListener(FIND_EVENT, focus);
-    return () => window.removeEventListener(FIND_EVENT, focus);
+    const onFind = (e: Event) => find((e as CustomEvent<string>).detail ?? "");
+    window.addEventListener(FIND_EVENT, onFind);
+    return () => window.removeEventListener(FIND_EVENT, onFind);
   }, []);
 
   const filters = statusFilters(state);

@@ -24,7 +24,7 @@ A family sees its net worth. One house has two values. Someone settles it and th
 
 **Everywhere**
 - Family card (Soupah, Marlowe family): opens a small menu with Restart demo, See the empty state, See the loading state.
-- Ask or search: label it "Find a holding". Goes to Holdings with the search field focused. ⌘K and Ctrl K do the same.
+- Search (the sidebar field, the search button on phone and tablet, ⌘K and Ctrl K): opens a command menu. Actions: Add a statement, Find a holding, Choose a value for Harbour House (only while it is disputed), Restart demo. Pages: Overview, Holdings, Review list, What changed, Time to cash, Loans, Who owns what. Typing filters them and also lists matching holdings with their value; picking one opens Holdings with that name searched. Arrow keys move, Enter opens, Escape or a click outside closes and returns focus. On phone it is full screen with Cancel. In the empty state it never lists a Marlowe holding.
 - Overview, Holdings: their pages. Statements: `/add`.
 - Time to cash, Loans, Who owns what: go to the Overview and scroll to that card.
 - Needs review heading: `/review`. Each item under it: `/review`, scrolled to that item.
@@ -87,7 +87,7 @@ A family sees its net worth. One house has two values. Someone settles it and th
 - No match shows "No holding matches" with Clear.
 - The bar: one block per counted holding, as wide as its true share of everything owned, coloured by status. The sailing boat has no block. Hover, focus or tap a block to read its name, value, share and status. Arrow keys, Home and End move between blocks. On touch, sliding a finger along the bar picks whatever block is under it, so thin blocks like Art are easy to reach. On phone the details always keep room for two lines, so tapping a block never moves the bar. Blocks the filter or search hides fade, and the label reads "Shown, of £146.00m owned" with the shown total.
 - A status filter appears only while it has something in it, so Disputed goes once Harbour House is settled. Each shows its count.
-- Search matches name, owner, source or kind as you type. Find a holding, Ctrl K and ⌘K open Holdings with the search focused, also from Holdings itself.
+- Search matches name, owner, source or kind as you type. Find a holding in the command menu opens Holdings with the search focused, also from Holdings itself.
 - Each group row shows its subtotal. The subtotals add up to the total shown.
 - Download saves the visible rows as a CSV file named with the date of the figures, holdings-2026-11-30.csv. It opens cleanly in Excel: the £ sign survives, dates read 2026-11-30, values are whole pounds, and the sailing boat says Not counted. Download is off when no rows show.
 - Choose a value is not on the Harbour House row, because the design does not show it there. It stays on the Overview and the Review list.

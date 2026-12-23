@@ -81,6 +81,7 @@ Exact shadows are in the `.btn`, `.pri` and `.sec` rules of any design file.
 - Messages: 480px wide above 900px, so "Net worth went from £137.00m to £136.20m" fits on one line. Above 900px they sit 12px under the page header line, so they never cover the header buttons. At 900px and below they sit at the bottom, clear of a home bar.
 - On phone, a page's pair of buttons can move to a white bar fixed to the bottom, with a #ECECEC line above it, and the content gets room so nothing hides behind it.
 - The search shortcut reads "⌘K" on a Mac and "Ctrl K" everywhere else.
+- The command menu: white, 24px radius, 620px wide, 120px from the top, the panel's shadow over the dimmed page. A 60px search row with an Esc key, group labels in small muted capitals, rows 44px high that turn #F3F3F3 when chosen, and a #F7F7F7 footer with "↑↓ to move" and "Enter to open". At 560px and below it fills the screen, Cancel in brand green replaces Esc, and there is no footer.
 - 1180px and below: four stat cards become two by two, side by side cards stack.
 - 900px and below: the sidebar becomes a top bar with the family card, search and menu. Source and date move under the holding name.
 - 560px and below: one column, full width buttons, status under each holding, Needs review above Holdings, side panels go full screen.

@@ -98,3 +98,26 @@ test("Undo after adding the statement puts Private funds back", async ({ page })
   await expect(funds).not.toContainText("was");
   await expect(funds).toContainText("Estimated");
 });
+
+test("Search opens the command menu, which finds a holding and goes to a card", async ({ page }) => {
+  await page.goto("/");
+  const menu = page.locator("dialog[aria-label=Search]");
+  // The search control: the sidebar field on desktop, the search button on phone.
+  await visible(page, "button", /^Search/).click();
+  await expect(menu).toBeVisible();
+  await expect(menu).toContainText("Choose a value for Harbour House");
+  await page.getByRole("combobox").fill("quay");
+  await expect(menu.getByRole("option", { selected: true })).toContainText("Quay Street£4.80m");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/holdings$/);
+  await expect(page.getByRole("searchbox")).toHaveValue("Quay Street");
+
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox").fill("loans");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/#loans$/);
+  await expect(page.locator("#loans h2")).toBeInViewport();
+  await page.keyboard.press("Control+k");
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+});
