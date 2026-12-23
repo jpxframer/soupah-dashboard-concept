@@ -58,11 +58,19 @@ export function useStory() {
     else delete next.opened;
     setState(next);
   }, []);
+  // The empty state sits beside the choices, so leaving it changes nothing else.
+  const setEmpty = useCallback((empty: boolean) => {
+    if ((getSnapshot().empty ?? false) === empty) return;
+    const next: StoryState = { ...getSnapshot() };
+    if (empty) next.empty = true;
+    else delete next.empty;
+    setState(next);
+  }, []);
   const restart = useCallback(() => {
     clearState();
     setState(startState);
     clearState();
   }, []);
 
-  return { state, setHarbour, setStatement, setOpened, restart };
+  return { state, setHarbour, setStatement, setOpened, setEmpty, restart };
 }

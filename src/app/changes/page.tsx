@@ -1,7 +1,10 @@
 import { WhatChanged } from "@/components/screens/what-changed";
+import { UnlessEmpty } from "@/components/screens/empty";
 
-export default function ChangesRoute() {
+export default function Route() {
   return (
-    <WhatChanged />
+    <UnlessEmpty page="changes">
+      <WhatChanged />
+    </UnlessEmpty>
   );
 }

@@ -94,8 +94,17 @@ A family sees its net worth. One house has two values. Someone settles it and th
 - Add a holding: cut.
 
 **Empty**
-- Use the sample statement: goes to `/add`. Enter a figure by hand: cut.
+- `/?view=empty` turns the empty state on, and the plain Overview address turns it off. It is kept for the session beside the choices, so leaving it brings every choice back as it was. Restart demo clears it too.
+- The Overview shows £– for every figure, never £0.00m. The sidebar has no counts and Needs review says "Nothing yet". Overview, Time to cash, Loans and Who owns what stay on the empty Overview.
+- The sample statement belongs to the Marlowe family, so the drop area says so. Use the sample statement leaves the empty state and goes to `/add`. Back to the demo leaves it and shows the Overview. Enter a figure by hand: cut.
+- Every other page shows what would be there, that this is the empty state, and Back to the demo. On Add a statement and Check the figures it says the sample is for the Marlowe family. No page shows a Marlowe figure.
+- Browser Back from the empty Overview returns to the demo. Refresh keeps the empty state.
 
 **Loading**
 - Titles and buttons stay. Only figures become grey shapes. Sidebar counts stay hidden.
 - Show it on its own view only. Don't add a fake delay to normal pages.
+- From the family menu it lasts about 3 seconds, then the Overview replaces it at the plain address, so Back never returns into it. The shapes sit exactly where the figures go, so nothing moves when they arrive. Choices are untouched, and choosing it from the empty state ends in the demo.
+- Screen readers hear "Loading the latest figures" once, then "Figures loaded".
+
+**First load and refresh**
+- The saved choices live in the browser, so the page stays hidden until they are applied. No wrong figure is ever shown.

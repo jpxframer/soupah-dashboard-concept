@@ -15,10 +15,10 @@ export function CardTitle({ children, className = "" }: { children: ReactNode; c
 }
 
 /** A bar that shows the true share of a total: 30% fills 30% of the track. */
-export function Track({ share, className = "w-[88px]" }: { share: number; className?: string }) {
+export function Track({ share, className = "w-[88px]", ...rest }: { share: number } & HTMLAttributes<HTMLSpanElement>) {
   const width = Math.max(0, Math.min(100, share * 100));
   return (
-    <span aria-hidden="true" className={`block h-1.5 overflow-hidden rounded-[3px] bg-fill ${className}`}>
+    <span aria-hidden="true" {...rest} className={`block h-1.5 overflow-hidden rounded-[3px] bg-fill ${className}`}>
       <i className="block h-1.5 rounded-[3px] bg-brand" style={{ width: `${width}%` }} />
     </span>
   );

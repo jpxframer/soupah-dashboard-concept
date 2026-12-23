@@ -7,6 +7,8 @@ import { family, holdings, loans } from "@/data/marlowe";
 import { AddIcon, SearchNormal1Icon } from "@/lib/icons";
 import { reviewItems, summarise } from "@/lib/story";
 import { useStory } from "@/lib/use-story";
+import { useLoadingView } from "@/lib/view";
+import { EMPTY_HREF } from "@/components/screens/empty";
 import { FamilyMenu } from "./family-menu";
 import { askToFind, FIND_HREF, navItems, statusSquare, type CountKey } from "./nav";
 import { goToCard, goToTop } from "./scroll";
@@ -39,6 +41,12 @@ export function Sidebar({ open, onClose, closeRef }: Props) {
   const summary = summarise(state);
   const review = reviewItems(state);
   const shortcut = useShortcutLabel();
+  // Empty: no counts and nothing to review, and the Overview links stay empty.
+  // Loading: counts stay hidden and the review items are grey shapes.
+  const empty = state.empty === true;
+  const loadingView = useLoadingView();
+  const shape = loadingView ? ({ "data-fig": "", "aria-hidden": true } as const) : {};
+  const hrefFor = (href: string) => (empty && (href === "/" || href.startsWith("/#")) ? EMPTY_HREF : href);
 
   const counts: Record<CountKey, number> = {
     holdings: summary.holdingCount,
@@ -104,7 +112,7 @@ export function Sidebar({ open, onClose, closeRef }: Props) {
           return (
             <Link
               key={item.label}
-              href={item.href}
+              href={hrefFor(item.href)}
               aria-current={active ? "page" : undefined}
               className={`${rowClass} ${
                 active
@@ -114,8 +122,12 @@ export function Sidebar({ open, onClose, closeRef }: Props) {
             >
               <Icon className="flex-none" />
               {item.label}
-              {item.count && (
-                <span className="ml-auto min-w-6 rounded-lg bg-fill px-[7px] py-0.5 text-center text-xs font-medium max-md:text-[13px]">
+              {item.count && !empty && (
+                <span
+                  className={`ml-auto min-w-6 rounded-lg bg-fill px-[7px] py-0.5 text-center text-xs font-medium max-md:text-[13px] ${
+                    loadingView ? "invisible" : ""
+                  }`}
+                >
                   {counts[item.count]}
                 </span>
               )}
@@ -132,12 +144,21 @@ export function Sidebar({ open, onClose, closeRef }: Props) {
         >
           Needs review
         </Link>
-        {review.map((r) => (
-          <Link key={r.id} href={`/review#${r.id}`} className={`${rowClass} text-ink-strong hover:bg-fill`}>
-            <span aria-hidden="true" className={`mx-[5px] size-2.5 flex-none rounded-[3px] ${statusSquare[r.status]}`} />
-            {holdings.find((h) => h.id === r.id)?.name}
-          </Link>
-        ))}
+        {empty ? (
+          <p className="px-2.5 py-2 text-muted">Nothing yet</p>
+        ) : (
+          review.map((r) => (
+            <Link
+              key={r.id}
+              href={`/review#${r.id}`}
+              inert={loadingView}
+              className={`${rowClass} text-ink-strong hover:bg-fill`}
+            >
+              <span aria-hidden="true" {...shape} className={`mx-[5px] size-2.5 flex-none rounded-[3px] ${statusSquare[r.status]}`} />
+              <span {...shape}>{holdings.find((h) => h.id === r.id)?.name}</span>
+            </Link>
+          ))
+        )}
       </nav>
 
       <div className="flex items-center gap-[11px] px-2.5 pt-2.5 pb-1">

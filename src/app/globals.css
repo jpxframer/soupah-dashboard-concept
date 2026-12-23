@@ -126,3 +126,46 @@
     transform: translateY(-6px);
   }
 }
+
+/* Until the saved choices are applied after a load or refresh, show nothing
+   rather than the wrong figures. The script in the layout sets this. */
+html.story-wait body {
+  visibility: hidden;
+}
+
+/* Loading: a figure keeps its exact space and becomes a grey shape.
+   The shimmer is the one gradient allowed besides the secondary button. */
+[data-fig] {
+  color: transparent !important;
+  text-decoration: none !important;
+  background: linear-gradient(90deg, var(--color-line) 0%, var(--color-fill-soft) 50%, var(--color-line) 100%) !important;
+  background-size: 200% 100% !important;
+  box-shadow: none !important;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  user-select: none;
+  animation: shimmer 1.4s linear infinite;
+}
+[data-fig] * {
+  visibility: hidden;
+}
+/* In the base layer, so a pill or a bar keeps its own rounding. */
+@layer base {
+  [data-fig] {
+    border-radius: 6px;
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-fig] {
+    animation: none;
+    background: var(--color-line) !important;
+  }
+}

@@ -25,9 +25,18 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+// Runs before the first paint. The server cannot see the saved choices, so
+// when they differ from the start, or the empty or loading view is asked for, the page
+// stays hidden until the app has drawn the right figures. It shows by itself
+// after 2.5 seconds in any case, so a failure never leaves a blank page.
+const waitForStory = `try{var s=sessionStorage.getItem("wealth-concept-story");if((s&&s!=='{"harbour":"open","statement":"none"}')||/[?&]view=(empty|loading)/.test(location.search)){var d=document.documentElement;d.classList.add("story-wait");setTimeout(function(){d.classList.remove("story-wait")},2500)}}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GB" className={`${geist.variable} ${sora.variable}`}>
+    <html lang="en-GB" className={`${geist.variable} ${sora.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: waitForStory }} />
+      </head>
       <body className="min-h-dvh">
         <AppShell>{children}</AppShell>
       </body>

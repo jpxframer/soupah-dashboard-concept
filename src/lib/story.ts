@@ -43,6 +43,8 @@ export interface StoryState {
   reason?: string;
   /** The sample statement has been opened for reading. Changes no figure. */
   opened?: boolean;
+  /** Showing the empty state: a family with nothing added yet. Leaving it keeps every choice above. */
+  empty?: boolean;
 }
 
 /** The longest reason the panel accepts. */
@@ -515,10 +517,11 @@ export function readState(storage: StorageLike | undefined = defaultStorage()): 
     const parsed: unknown = JSON.parse(raw);
     if (!isState(parsed)) return startState;
     const state: StoryState = { harbour: parsed.harbour, statement: parsed.statement };
-    const extra = parsed as { reason?: unknown; opened?: unknown };
+    const extra = parsed as { reason?: unknown; opened?: unknown; empty?: unknown };
     const reason = cleanReason(extra.reason);
     if (reason) state.reason = reason;
     if (extra.opened === true) state.opened = true;
+    if (extra.empty === true) state.empty = true;
     return state;
   } catch {
     return startState;

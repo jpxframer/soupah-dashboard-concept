@@ -1,9 +1,6 @@
-import { OverviewPlaceholder } from "@/components/screens/placeholders";
-import { Overview } from "@/components/screens/overview";
+import { OverviewRoute } from "@/components/screens/overview-route";
 
-export default async function OverviewRoute({ searchParams }: PageProps<"/">) {
+export default async function OverviewPage({ searchParams }: PageProps<"/">) {
   const { view } = await searchParams;
-  // The empty and loading views are built in step 9.
-  if (view === "empty" || view === "loading") return <OverviewPlaceholder view={view} />;
-  return <Overview />;
+  return <OverviewRoute view={typeof view === "string" ? view : undefined} />;
 }
