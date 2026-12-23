@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+/* The design reference is local only and never part of the app. */
+@source not "../../soupah-designs";
+
+@theme {
+  /* Only the colours in docs/DESIGN_RULES.md. Tailwind's own palette is off. */
+  --color-*: initial;
+  --color-white: #ffffff;
+
+  --color-brand: #0b3c2b;
+  --color-brand-hover: #14503a;
+  --color-brand-soft: #ddefe4;
+
+  --color-page: #fafafa;
+  --color-surface: #ffffff;
+  --color-fill: #f3f3f3;
+  --color-fill-soft: #f7f7f7;
+  --color-line: #ececec;
+
+  --color-ink: #121212;
+  --color-ink-strong: #282828;
+  --color-muted: #707070;
+  --color-up: #0b6e3d;
+
+  /* Status: text, background and the small square. */
+  --color-verified: #0b6e3d;
+  --color-verified-bg: #e6f4ec;
+  --color-verified-sq: #0b3c2b;
+  --color-estimated: #555555;
+  --color-estimated-bg: #f3f3f3;
+  --color-estimated-sq: #bdbdbd;
+  --color-disputed: #a93226;
+  --color-disputed-bg: #fbeae7;
+  --color-disputed-sq: #b3382c;
+  --color-outdated: #855600;
+  --color-outdated-bg: #fbf1dc;
+  --color-outdated-sq: #e0a93b;
+
+  /* Fonts come from next/font in layout.tsx. */
+  --font-sans: var(--font-geist), sans-serif;
+  --font-figure: var(--font-sora), sans-serif;
+
+  /*
+   * Breakpoints match the design files, which switch at 560, 900 and 1180
+   * and below. Phone first: no prefix is phone, sm: is 561 and up (tablet),
+   * md: is 901 and up (sidebar shows), lg: is 1181 and up (wide desktop).
+   */
+  --breakpoint-*: initial;
+  --breakpoint-sm: 561px;
+  --breakpoint-md: 901px;
+  --breakpoint-lg: 1181px;
+}
+
+@layer base {
+  html {
+    background: var(--color-page);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+    background: var(--color-page);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :is(a, button, input, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+/* Big figures: Sora Light, 32px, 24px on phone. */
+@utility figure {
+  font-family: var(--font-figure);
+  font-weight: 300;
+  font-size: 24px;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+  font-variant-numeric: normal;
+
+  @media (width >= 561px) {
+    font-size: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
