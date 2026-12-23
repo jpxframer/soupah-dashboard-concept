@@ -28,6 +28,18 @@ Simple, neat and full of real data. Neutral greys, one green, plain words. No ti
 
 Colour never works alone. Every status also has its word.
 
+The design files use a few greys that are not in these tables. Don't add them. Use these instead:
+
+| In the design files | Use | Where |
+|---|---|---|
+| #CFCFCF | #BDBDBD | Dashed border of the drop area |
+| #5F5F5F | #555555 | Text on the filter buttons |
+| #EDEDED | #ECECEC | Loading shapes |
+| #F6F6F6 | #F7F7F7 | Loading shapes |
+| #E4E4E4, #E6E6E6 | #ECECEC | Borders |
+
+The loading shimmer is allowed. It is the only gradient besides the secondary button.
+
 ## Type
 
 - Sora Light 300 for big figures only: 32px, line height 1.15, spacing −4.5%. 24px on phone.
