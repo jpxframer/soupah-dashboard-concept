@@ -2,6 +2,8 @@
 
 A family office dashboard that answers one question: **what do we own, and can I trust this number?**
 
+**Live demo: https://soupah.vercel.app**
+
 Made by [Promise James](https://promisejames.com), with Claude Code. Every figure shows where it came from, how old it is and whether anyone disputes it.
 
 > This is an independent, self initiated concept. It is not affiliated with or endorsed by Soupah. The Soupah name and logo belong to their owner. The Marlowe family and all figures are invented.
