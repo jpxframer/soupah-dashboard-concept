@@ -3,35 +3,10 @@
 import Link from "next/link";
 import { useLayoutEffect, useRef, type ReactNode, type WheelEvent } from "react";
 import { ArrowLeftIcon } from "@/lib/icons";
+import { getScroller, registerScroller } from "./scroll";
 
 // Above 900px the page header stays still and only the area under it
 // scrolls, inside the white panel. At 900px and below the whole page scrolls.
-
-/** Where each address was scrolled to, so Back returns there. */
-const positions = new Map<string, number>();
-let scroller: HTMLDivElement | null = null;
-let poppedAt = 0;
-
-const here = () => location.pathname + location.search + location.hash;
-const fromBack = () => Date.now() - poppedAt < 1000;
-
-function restore() {
-  if (scroller && fromBack()) scroller.scrollTop = positions.get(here()) ?? 0;
-}
-
-if (typeof window !== "undefined") {
-  window.addEventListener("popstate", () => {
-    poppedAt = Date.now();
-    // Back within the same page (after a link to a card): restore once it settles.
-    requestAnimationFrame(() => requestAnimationFrame(restore));
-  });
-}
-
-/** The panel's scrolling area above 900px, or null when the whole page scrolls. */
-export function getScroller(): HTMLDivElement | null {
-  if (!scroller) return null;
-  return getComputedStyle(scroller).overflowY === "visible" ? null : scroller;
-}
 
 interface Props {
   title: string;
@@ -47,18 +22,7 @@ interface Props {
 export function Page({ title, subtitle, back, actions, children }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
-  useLayoutEffect(() => {
-    const el = ref.current!;
-    scroller = el;
-    // A new page starts at the top. Back and Forward return to where you were.
-    el.scrollTop = fromBack() ? (positions.get(here()) ?? 0) : 0;
-    const save = () => positions.set(here(), el.scrollTop);
-    el.addEventListener("scroll", save, { passive: true });
-    return () => {
-      el.removeEventListener("scroll", save);
-      if (scroller === el) scroller = null;
-    };
-  }, []);
+  useLayoutEffect(() => registerScroller(ref.current!), []);
 
   // The wheel over the header scrolls the content too.
   const onWheel = (e: WheelEvent) => {

@@ -74,6 +74,15 @@
   }
 }
 
+/* A card reached from a menu link: outlined for 1.2s, then faded out. */
+[data-flash="on"] {
+  outline: 2px solid var(--color-brand);
+}
+[data-flash="off"] {
+  outline: 2px solid transparent;
+  transition: outline-color 300ms ease-out;
+}
+
 /* Big figures: Sora Light, 32px, 24px on phone. */
 @utility figure {
   font-family: var(--font-figure);

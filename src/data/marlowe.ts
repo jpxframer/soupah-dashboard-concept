@@ -214,6 +214,8 @@ export const newStatement = {
   distributionsOptions: [900, 800] as const,
   gain: 1_200,
   closing: 32_100,
+  /** How it shows in Latest statements once added. */
+  latest: { name: "Capital account", holding: "Private funds", added: "3 Dec" },
 };
 
 /** Loans, thousands of pounds. */

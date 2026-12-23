@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { HambergerMenuIcon, SearchNormal1Icon } from "@/lib/icons";
 import { FamilyMenu } from "./family-menu";
 import { FIND_HREF } from "./nav";
-import { getScroller } from "./page";
+import { getScroller } from "./scroll";
 import { Sidebar } from "./sidebar";
 
 /** Keys that scroll, and elements that use those keys themselves. */

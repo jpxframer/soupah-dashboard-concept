@@ -6,6 +6,7 @@
 import {
   AS_OF,
   harbourValues,
+  latestStatements,
   holdings as baseHoldings,
   loans,
   netWorthHistory,
@@ -209,6 +210,12 @@ export function summarise(state: StoryState) {
 }
 
 export type Summary = ReturnType<typeof summarise>;
+
+/** Latest statements, newest first, four rows. The new statement leads once added. */
+export function latestStatementsFor(state: StoryState) {
+  const list = state.statement === "added" ? [newStatement.latest, ...latestStatements] : [...latestStatements];
+  return list.slice(0, 4);
+}
 
 /** Check the statement's figures add up, given the reading of the faint figure. */
 export function checkStatement(distributions: number) {

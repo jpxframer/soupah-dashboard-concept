@@ -10,6 +10,7 @@ import {
   clearState,
   groupTotals,
   holdingsFor,
+  latestStatementsFor,
   netWorthByMonth,
   overviewRows,
   readState,
@@ -282,5 +283,23 @@ describe("sentences on the Overview", () => {
       const scale = chartScale(netWorthByMonth({ harbour, statement }).map((p) => p.value));
       expect(scale).toEqual({ min: 125_000, max: 140_000, ticks: [140_000, 135_000, 130_000, 125_000] });
     }
+  });
+});
+
+describe("latest statements", () => {
+  it("shows four rows, and the new statement first once added", () => {
+    const names = (statement: StatementChoice) => latestStatementsFor({ ...startState, statement }).map((s) => `${s.name} ${s.holding} ${s.added}`);
+    expect(names("none")).toEqual([
+      "Custodian statement Listed shares and bonds 2 Dec",
+      "Bank statement Cash 1 Dec",
+      "Lender valuation Harbour House 20 Nov",
+      "Manager report Private funds 14 Oct",
+    ]);
+    expect(names("added")).toEqual([
+      "Capital account Private funds 3 Dec",
+      "Custodian statement Listed shares and bonds 2 Dec",
+      "Bank statement Cash 1 Dec",
+      "Lender valuation Harbour House 20 Nov",
+    ]);
   });
 });

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import {
   AS_OF,
-  latestStatements,
   loans,
   overviewOrder,
   ownerLabels,
@@ -14,6 +13,7 @@ import { change, money, percent, shortDate } from "@/lib/format";
 import { Calendar1Icon, DocumentUploadIcon } from "@/lib/icons";
 import {
   countedStatuses,
+  latestStatementsFor,
   netWorthByMonth,
   overviewRows,
   overviewSubtitle,
@@ -328,13 +328,14 @@ function NeedsReview() {
 }
 
 function LatestStatements() {
+  const { state } = useStory();
   return (
     <Card>
       <div className="mb-3.5 flex items-center justify-between gap-3">
         <CardTitle>Latest statements</CardTitle>
         <span className="text-muted">Added</span>
       </div>
-      {latestStatements.map((st) => (
+      {latestStatementsFor(state).map((st) => (
         <div key={st.name} className="flex items-center gap-3 border-t border-line py-[9px]">
           <span className="min-w-0 flex-1">
             <span className="font-medium">{st.name}</span>

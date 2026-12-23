@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useSyncExternalStore, type MouseEvent, type Ref } from "react";
 import { family, holdings, loans } from "@/data/marlowe";
 import { AddIcon, SearchNormal1Icon } from "@/lib/icons";
@@ -9,6 +9,7 @@ import { reviewItems, summarise } from "@/lib/story";
 import { useStory } from "@/lib/use-story";
 import { FamilyMenu } from "./family-menu";
 import { FIND_HREF, navItems, statusSquare, type CountKey } from "./nav";
+import { goToCard, goToTop } from "./scroll";
 
 const rowClass =
   "flex h-[38px] items-center gap-[11px] whitespace-nowrap rounded-[10px] px-2.5 max-md:h-[46px] max-md:text-base";
@@ -33,6 +34,7 @@ interface Props {
 
 export function Sidebar({ open, onClose, closeRef }: Props) {
   const path = usePathname();
+  const router = useRouter();
   const { state } = useStory();
   const summary = summarise(state);
   const review = reviewItems(state);
@@ -44,16 +46,25 @@ export function Sidebar({ open, onClose, closeRef }: Props) {
     loans: loans.length,
   };
 
-  // Any link inside closes the phone menu.
-  const closeOnLink = (e: MouseEvent) => {
-    if (open && (e.target as HTMLElement).closest("a")) onClose();
+  // Any link inside closes the phone menu. Links to a card scroll to it every
+  // time, and Overview on the Overview goes back to the top. This runs before
+  // the router sees the click, so it can take over.
+  const onLinkClick = (e: MouseEvent) => {
+    const link = (e.target as HTMLElement).closest("a");
+    if (!link) return;
+    if (open) onClose();
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    const href = link.getAttribute("href") ?? "";
+    const handled =
+      goToCard(href, (to) => router.push(to, { scroll: false })) || (href === "/" && goToTop("/"));
+    if (handled) e.preventDefault();
   };
 
   return (
     <aside
       id="main-menu"
       aria-label="Main menu"
-      onClick={closeOnLink}
+      onClickCapture={onLinkClick}
       {...(open ? { role: "dialog", "aria-modal": true } : {})}
       className={`flex w-full flex-col bg-page p-3 md:flex md:h-dvh md:w-[264px] md:flex-none md:overflow-y-auto md:[scrollbar-color:var(--color-estimated-sq)_transparent] md:[scrollbar-width:thin] ${
         open ? "max-md:fixed max-md:inset-0 max-md:z-10 max-md:overflow-auto" : "max-md:hidden"
