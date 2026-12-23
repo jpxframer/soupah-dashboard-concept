@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useChooseValue } from "@/components/shell/choose-value";
+import { useReveal } from "@/lib/use-reveal";
 import {
   AS_OF,
   loans,
@@ -34,6 +35,10 @@ import { Pill, Square, statusLabel } from "@/components/ui/pill";
 export function Overview() {
   const { state } = useStory();
   const s = summarise(state);
+  // After a value is saved here, net worth, the chart and the proven bar count to the new figures.
+  const { mix } = useReveal(state);
+  const points = netWorthByMonth(state);
+  const drawn = points.map((pt, i) => (i === points.length - 1 ? { ...pt, value: mix((st) => summarise(st).netWorth) } : pt));
 
   return (
     <Page
@@ -56,7 +61,7 @@ export function Overview() {
       }
     >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Net worth" value={money(s.netWorth)}>
+        <Stat label="Net worth" value={<Counting shown={money(mix((st) => summarise(st).netWorth))} final={money(s.netWorth)} />}>
           <Link
             href="/changes"
             className={`underline decoration-1 underline-offset-[3px] ${s.sinceOctober > 0 ? "text-up" : "text-ink"}`}
@@ -77,9 +82,9 @@ export function Overview() {
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
         <Card>
-          <NetWorthChart points={netWorthByMonth(state)} />
+          <NetWorthChart points={points} drawn={drawn} />
         </Card>
-        <Proven />
+        <Proven mix={mix} />
       </div>
 
       <Holdings />
@@ -135,7 +140,7 @@ export function Overview() {
   );
 }
 
-function Stat({ label, value, children }: { label: string; value: string; children: React.ReactNode }) {
+function Stat({ label, value, children }: { label: string; value: React.ReactNode; children: React.ReactNode }) {
   return (
     <Card className="flex flex-col gap-2">
       <h2 className="leading-[1.3] text-muted">{label}</h2>
@@ -161,16 +166,19 @@ function BarRow({ label, detail, amount, total }: { label: string; detail: strin
   );
 }
 
-function Proven() {
+function Proven({ mix }: { mix: Mix }) {
   const { state } = useStory();
   const s = summarise(state);
-  const filled = countedStatuses.filter((st) => s.byStatus[st].amount > 0);
+  const drawnAmount = (st: (typeof countedStatuses)[number]) => mix((x) => summarise(x).byStatus[st].amount);
+  const filled = countedStatuses.filter((st) => drawnAmount(st) > 0);
 
   return (
     <Card className="flex flex-col">
       <CardTitle>How much is proven</CardTitle>
       <p className="mt-3.5 mb-4 flex items-baseline gap-2.5">
-        <span className="figure">{percent(s.proven.percent)}</span>
+        <span className="figure">
+          <Counting shown={percent(Math.round(mix((x) => summarise(x).proven.percent)))} final={percent(s.proven.percent)} />
+        </span>
         <span className="text-muted">backed by a recent document</span>
       </p>
       <div
@@ -182,7 +190,7 @@ function Proven() {
           <i
             key={st}
             className={`rounded ${barColour[st]}`}
-            style={{ flexGrow: s.byStatus[st].amount, flexBasis: 0 }}
+            style={{ flexGrow: drawnAmount(st), flexBasis: 0 }}
           />
         ))}
       </div>
@@ -206,6 +214,18 @@ function Proven() {
         })}
       </div>
     </Card>
+  );
+}
+
+type Mix = ReturnType<typeof useReveal>["mix"];
+
+/** A figure that may be counting. Screen readers hear only the final value. */
+function Counting({ shown, final }: { shown: string; final: string }) {
+  return (
+    <>
+      <span aria-hidden="true">{shown}</span>
+      <span className="sr-only">{final}</span>
+    </>
   );
 }
 

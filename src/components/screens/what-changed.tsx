@@ -195,7 +195,15 @@ function DocumentCard({ doc }: { doc: ChangeDocument }) {
           <dd>{pounds(doc.result.amount)}</dd>
         </div>
       </dl>
-      <p className="mt-auto pt-4 text-[13px] text-muted">{doc.footer}</p>
+      <div className="mt-auto pt-4 text-[13px]">
+        <p className="text-muted">{doc.footer}</p>
+        {doc.note && (
+          <p className="mt-1 [overflow-wrap:anywhere] whitespace-pre-line">
+            <span className="sr-only">Reason: </span>
+            {doc.note}
+          </p>
+        )}
+      </div>
     </Card>
   );
 }

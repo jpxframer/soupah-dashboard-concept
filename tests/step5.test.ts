@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { octoberNetWorth } from "../src/data/marlowe";
+import * as story from "../src/lib/story";
 import {
   changeDocumentsFor,
   harbourButton,
@@ -105,5 +106,52 @@ describe("What changed, in all six states", () => {
     expect(u.map((h) => h.name)).toEqual(["Private funds", "Family company", "Three other properties", "Art"]);
     expect(u.reduce((t, h) => t + (h.value ?? 0), 0)).toBe(75_800);
     expect(summarise(state).changes.down).toEqual({ amount: -1_300, count: 2 });
+  });
+});
+
+describe("The message and the reason", () => {
+  it("says how net worth moved, from the state", () => {
+    const { changeLine } = story;
+    expect(changeLine({ harbour: "open", statement: "none" }, { harbour: "lender", statement: "none" })).toBe(
+      "Net worth went from £137.00m to £136.20m",
+    );
+    expect(changeLine({ harbour: "open", statement: "added" }, { harbour: "lender", statement: "added" })).toBe(
+      "Net worth went from £137.60m to £136.80m",
+    );
+    expect(changeLine({ harbour: "lender", statement: "none" }, { harbour: "open", statement: "none" })).toBe(
+      "Net worth went from £136.20m to £137.00m",
+    );
+  });
+
+  it("says what changed when net worth did not", () => {
+    const { changeLine } = story;
+    expect(changeLine({ harbour: "open", statement: "none" }, { harbour: "appraisal", statement: "none" })).toBe(
+      "Status is now Estimated",
+    );
+    expect(changeLine({ harbour: "appraisal", statement: "none" }, { harbour: "open", statement: "none" })).toBe(
+      "Status is now Disputed",
+    );
+  });
+
+  it("keeps a reason as plain text, trimmed and at most 140 characters", () => {
+    const { cleanReason, readState, STORAGE_KEY } = story;
+    expect(cleanReason("  The lender visited  ")).toBe("The lender visited");
+    expect(cleanReason("   ")).toBeUndefined();
+    expect(cleanReason(42)).toBeUndefined();
+    expect(cleanReason("x".repeat(200))).toHaveLength(140);
+    const memory = new Map<string, string>();
+    const storage = { getItem: (k: string) => memory.get(k) ?? null, setItem: (k: string, v: string) => void memory.set(k, v), removeItem: (k: string) => void memory.delete(k) };
+    memory.set(STORAGE_KEY, JSON.stringify({ harbour: "lender", statement: "none", reason: "<b>" + "y".repeat(300) }));
+    const read = readState(storage);
+    expect(read.reason).toHaveLength(140);
+    expect(read.reason!.startsWith("<b>")).toBe(true);
+    memory.set(STORAGE_KEY, JSON.stringify({ harbour: "lender", statement: "none", reason: { evil: true } }));
+    expect(readState(storage)).toEqual({ harbour: "lender", statement: "none" });
+  });
+
+  it("shows the reason on the Harbour House document", () => {
+    const docs = changeDocumentsFor({ harbour: "lender", statement: "none", reason: "Lender visited in November" });
+    expect(docs.find((d) => d.id === "harbour")?.note).toBe("Lender visited in November");
+    expect(changeDocumentsFor({ harbour: "lender", statement: "none" }).find((d) => d.id === "harbour")?.note).toBeUndefined();
   });
 });

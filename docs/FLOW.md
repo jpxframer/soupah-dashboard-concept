@@ -42,8 +42,10 @@ A family sees its net worth. One house has two values. Someone settles it and th
 - Three options: Appraisal £8.20m, Lender valuation £7.40m, Leave it disputed. "What changes" updates as you pick.
 - The button reads "Use £7.40m", "Use £8.20m" or "Leave as disputed".
 - After saving, close the panel and show a message with Undo. Harbour House leaves the review list unless it was left disputed.
+- The message has a second line in muted text, worked out from the state: "Net worth went from £137.00m to £136.20m". If net worth did not change, it says what did, for example "Status is now Estimated".
+- On the Overview, the content scrolls smoothly to the top, then net worth counts from the old value to the new one over about 700ms. The chart's last point and the proven bar move with it. Undo does the same in reverse and stays at the top. With reduced motion, jump to the top and change the numbers at once. Screen readers hear only the final value. On other pages, nothing scrolls.
 - Close with the X, Cancel, Escape or a click outside. Return focus to the button that opened it.
-- The reason box is optional and is not stored anywhere.
+- The reason box is optional, up to 140 characters, and plain text only. It is kept for the session and shown on What changed, on the Harbour House card under "Chosen by Ruth, 3 Dec". The note under the box reads "Shown on What changed, next to your choice." Undo and Restart demo clear it.
 
 **What changed**
 - One bar per holding that moved, built from the state. The headline counts them.

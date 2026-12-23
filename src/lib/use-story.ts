@@ -5,6 +5,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 import {
+  cleanReason,
   clearState,
   readState,
   startState,
@@ -40,7 +41,13 @@ function setState(next: StoryState) {
 export function useStory() {
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
-  const setHarbour = useCallback((harbour: HarbourChoice) => setState({ ...getSnapshot(), harbour }), []);
+  // Saving a value replaces the reason; saving with none, or Undo, clears it.
+  const setHarbour = useCallback((harbour: HarbourChoice, reason?: string) => {
+    const next: StoryState = { ...getSnapshot(), harbour };
+    delete next.reason;
+    const clean = cleanReason(reason);
+    setState(clean ? { ...next, reason: clean } : next);
+  }, []);
   const setStatement = useCallback(
     (statement: StatementChoice) => setState({ ...getSnapshot(), statement }),
     [],

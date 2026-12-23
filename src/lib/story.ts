@@ -32,6 +32,18 @@ export type StatementChoice = "none" | "added";
 export interface StoryState {
   harbour: HarbourChoice;
   statement: StatementChoice;
+  /** Why Harbour House's value was chosen. Plain text, kept for the session only. */
+  reason?: string;
+}
+
+/** The longest reason the panel accepts. */
+export const REASON_LIMIT = 140;
+
+/** A reason as stored: trimmed, at most REASON_LIMIT characters, or nothing. */
+export function cleanReason(text: unknown): string | undefined {
+  if (typeof text !== "string") return undefined;
+  const clean = text.trim().slice(0, REASON_LIMIT);
+  return clean || undefined;
 }
 
 export const startState: StoryState = { harbour: "open", statement: "none" };
@@ -400,6 +412,8 @@ export interface ChangeDocument {
   lines: { label: string; amount: number }[];
   result: { label: string; amount: number };
   footer: string;
+  /** The reason given when the value was chosen, as typed. */
+  note?: string;
 }
 
 /** The document behind each step, in the same order as the steps. */
@@ -429,6 +443,7 @@ export function changeDocumentsFor(state: StoryState): ChangeDocument[] {
         ],
         result: { label: "Value in use", amount: lender.value },
         footer: `Chosen by ${chosen.by}, ${chosen.on}`,
+        note: state.reason,
       };
     }
     // Private funds, from the new statement
@@ -488,7 +503,10 @@ export function readState(storage: StorageLike | undefined = defaultStorage()): 
     const raw = storage?.getItem(STORAGE_KEY);
     if (!raw) return startState;
     const parsed: unknown = JSON.parse(raw);
-    return isState(parsed) ? { harbour: parsed.harbour, statement: parsed.statement } : startState;
+    if (!isState(parsed)) return startState;
+    const state: StoryState = { harbour: parsed.harbour, statement: parsed.statement };
+    const reason = cleanReason((parsed as { reason?: unknown }).reason);
+    return reason ? { ...state, reason } : state;
   } catch {
     return startState;
   }
@@ -515,4 +533,13 @@ export function unmovedRows(state: StoryState): LiveHolding[] {
   return overviewRows(state)
     .filter((h) => (h.change ?? 0) === 0)
     .sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
+}
+
+/** The second line of a message: how net worth moved, or else what changed. */
+export function changeLine(before: StoryState, after: StoryState): string {
+  const [a, b] = [summarise(before).netWorth, summarise(after).netWorth];
+  if (a !== b) return `Net worth went from ${money(a)} to ${money(b)}`;
+  const [ha, hb] = [harbourIn(before), harbourIn(after)];
+  if (ha.status !== hb.status) return `Status is now ${statusWords[hb.status]}`;
+  return `Net worth stays at ${money(b)}`;
 }

@@ -15,8 +15,12 @@ import {
   harbourMessage,
   harbourOptions,
   holdingsFor,
+  changeLine,
+  REASON_LIMIT,
   type HarbourChoice,
+  type StoryState,
 } from "@/lib/story";
+import { revealNextChange } from "@/lib/use-reveal";
 import { harbourValues } from "@/data/marlowe";
 import { useStory } from "@/lib/use-story";
 import { getScroller } from "./scroll";
@@ -59,6 +63,7 @@ function ChooseValuePanel({
   const titleId = useId();
   const changesId = useId();
   const [choice, setChoice] = useState<HarbourChoice>(state.harbour === "open" ? "lender" : state.harbour);
+  const [reason, setReason] = useState(state.reason ?? "");
   const harbour = holdingsFor(state).find((h) => h.id === "harbour")!;
 
   // Open as a modal: everything behind it is out of reach, and the page
@@ -85,14 +90,24 @@ function ChooseValuePanel({
       requestAnimationFrame(() => back?.focus());
       return;
     }
-    setHarbour(saved);
+    // Nothing to show moving when the choice stays the same.
+    if (saved !== previous) revealNextChange();
+    setHarbour(saved, reason);
+    const after: StoryState = { ...state, harbour: saved };
     // After saving, the button may have left the page with its review item.
     requestAnimationFrame(() => {
       const stillThere = back?.isConnected && back.getClientRects().length > 0;
       if (stillThere) back.focus();
       toast({
         text: harbourMessage(saved),
-        onUndo: saved === previous ? undefined : () => setHarbour(previous),
+        detail: changeLine(state, after),
+        onUndo:
+          saved === previous
+            ? undefined
+            : () => {
+                revealNextChange();
+                setHarbour(previous);
+              },
         focus: !stillThere,
       });
     });
@@ -146,7 +161,7 @@ function ChooseValuePanel({
             className="relative mt-4 h-[62px] text-[13px]"
           >
             <span className="absolute inset-x-0 top-[6px] h-1.5 rounded-full bg-fill" />
-            <span className="absolute top-[6px] right-1/4 left-1/4 h-1.5 bg-disputed-sq" />
+            <span className="absolute top-[6px] right-1/4 left-1/4 h-1.5 bg-disputed-sq/40" />
             <Dot at="25%" className="bg-brand" />
             <Dot at="75%" className="bg-estimated-sq" />
             <Label at="25%" name="Lender" value={money(lender.value)} />
@@ -228,9 +243,18 @@ function ChooseValuePanel({
             id="harbour-reason"
             rows={2}
             placeholder="Why you chose this value"
+            maxLength={REASON_LIMIT}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            aria-describedby="harbour-reason-note"
             className="mt-2 block w-full resize-y rounded-[10px] px-3 py-2.5 ring-1 ring-line placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           />
-          <p className="mt-2 text-[13px] text-muted">This demo does not keep the reason.</p>
+          <p id="harbour-reason-note" className="mt-2 flex justify-between gap-3 text-[13px] text-muted">
+            <span>Shown on What changed, next to your choice.</span>
+            <span aria-hidden="true">
+              {reason.length}/{REASON_LIMIT}
+            </span>
+          </p>
         </div>
       </div>
 
