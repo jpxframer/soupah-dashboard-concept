@@ -68,13 +68,16 @@ export const statusSquare: Record<Status, string> = {
   none: "bg-estimated-sq",
 };
 
-/** Route for finding a holding: Holdings with its search field focused. */
-export const FIND_HREF = "/holdings?find=1";
+/** Route for finding a holding: Holdings with its search field focused, and
+ *  the search filled in when a name is given. */
+export function findHref(query = ""): string {
+  return query ? `/holdings?find=${encodeURIComponent(query)}` : "/holdings?find=1";
+}
 
 /** Sent when Find a holding is used, so Holdings focuses its search even if it is already open. */
 export const FIND_EVENT = "find-holding";
 
-export function askToFind() {
+export function askToFind(query = "") {
   // After the page change has started, so a Holdings page that is already open hears it.
-  window.setTimeout(() => window.dispatchEvent(new Event(FIND_EVENT)), 0);
+  window.setTimeout(() => window.dispatchEvent(new CustomEvent(FIND_EVENT, { detail: query })), 0);
 }

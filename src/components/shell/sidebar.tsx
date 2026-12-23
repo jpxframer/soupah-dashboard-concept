@@ -10,7 +10,8 @@ import { useStory } from "@/lib/use-story";
 import { useLoadingView } from "@/lib/view";
 import { EMPTY_HREF } from "@/components/screens/empty";
 import { FamilyMenu } from "./family-menu";
-import { askToFind, FIND_HREF, navItems, statusSquare, type CountKey } from "./nav";
+import { useCommandMenu } from "./command-menu";
+import { navItems, statusSquare, type CountKey } from "./nav";
 import { goToCard, goToTop } from "./scroll";
 
 const rowClass =
@@ -41,6 +42,7 @@ export function Sidebar({ open, onClose, closeRef }: Props) {
   const summary = summarise(state);
   const review = reviewItems(state);
   const shortcut = useShortcutLabel();
+  const openCommands = useCommandMenu();
   // Empty: no counts and nothing to review, and the Overview links stay empty.
   // Loading: counts stay hidden and the review items are grey shapes.
   const empty = state.empty === true;
@@ -93,17 +95,21 @@ export function Sidebar({ open, onClose, closeRef }: Props) {
         )}
       </div>
 
-      <Link
-        href={FIND_HREF}
-        onClick={askToFind}
-        className="my-3.5 flex h-[38px] items-center gap-[11px] rounded-[10px] bg-fill pr-1.5 pl-2.5 text-muted"
+      <button
+        type="button"
+        onClick={(e) => {
+          // From the phone menu, focus comes back to the menu button.
+          if (open) onClose();
+          openCommands(open ? document.querySelector<HTMLElement>('[aria-controls="main-menu"]') : e.currentTarget);
+        }}
+        className="my-3.5 flex h-[38px] items-center gap-[11px] rounded-[10px] bg-fill pr-1.5 pl-2.5 text-left text-muted max-md:h-11"
       >
         <SearchNormal1Icon className="flex-none" />
-        <span className="flex-1">Find a holding</span>
+        <span className="flex-1">Search</span>
         <kbd className="rounded-[7px] bg-surface px-1.5 py-[3px] font-sans text-xs text-ink-strong max-md:hidden">
           {shortcut}
         </kbd>
-      </Link>
+      </button>
 
       <nav aria-label="Main" className="flex flex-1 flex-col gap-0.5">
         {navItems.map((item) => {

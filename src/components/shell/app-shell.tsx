@@ -1,11 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { HambergerMenuIcon, SearchNormal1Icon } from "@/lib/icons";
 import { FamilyMenu } from "./family-menu";
-import { askToFind, FIND_HREF } from "./nav";
+import { CommandMenuProvider, useCommandMenu } from "./command-menu";
 import { getScroller } from "./scroll";
 import { Sidebar } from "./sidebar";
 import { ChooseValueProvider } from "./choose-value";
@@ -44,31 +42,26 @@ function scrollPanelWithKeys(e: KeyboardEvent) {
 const squareButton =
   "grid size-12 flex-none place-items-center rounded-[14px] bg-surface text-ink-strong shadow-[0_0_0_1px_var(--color-line),0_1px_2px_rgba(40,40,40,.05)]";
 
+/** Opens the command menu on phone and tablet. */
+function SearchButton() {
+  const openCommands = useCommandMenu();
+  return (
+    <button type="button" aria-label="Search" onClick={(e) => openCommands(e.currentTarget)} className={squareButton}>
+      <SearchNormal1Icon />
+    </button>
+  );
+}
+
 /** Sidebar on desktop; top bar and a full screen menu at 900px and below. */
 export function AppShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const openerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const router = useRouter();
 
   const closeMenu = useCallback((returnFocus = false) => {
     setMenuOpen(false);
     if (returnFocus) requestAnimationFrame(() => openerRef.current?.focus());
   }, []);
-
-  // ⌘K and Ctrl K: find a holding.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setMenuOpen(false);
-        router.push(FIND_HREF);
-        askToFind();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [router]);
 
   // Above 900px only the panel scrolls, so the browser can't scroll it from the
   // keyboard until something inside it has focus. Do it here instead.
@@ -126,14 +119,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <ToastProvider>
     <ChooseValueProvider>
+    <CommandMenuProvider>
     <div className="flex min-h-dvh flex-col md:h-dvh md:flex-row md:overflow-hidden">
       {/* At 900px and below the top bar stays still and the page scrolls under it. */}
       <div ref={topBarRef} inert={menuOpen} className="sticky top-0 z-[6] flex items-center gap-2 bg-page p-3 md:hidden">
         <FamilyMenu variant="top" />
         <span className="flex-1 max-sm:hidden" />
-        <Link href={FIND_HREF} onClick={askToFind} aria-label="Find a holding" className={squareButton}>
-          <SearchNormal1Icon />
-        </Link>
+        <SearchButton />
         <button
           ref={openerRef}
           type="button"
@@ -160,6 +152,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {announcement}
       </p>
     </div>
+    </CommandMenuProvider>
     </ChooseValueProvider>
     </ToastProvider>
   );
