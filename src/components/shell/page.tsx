@@ -31,7 +31,7 @@ export function Page({ title, subtitle, back, actions, children }: Props) {
       </header>
       <div className="flex flex-1 flex-col gap-3 px-3 pt-4 pb-5 sm:gap-4 sm:px-7 sm:pt-6 sm:pb-7">
         {children}
-        <p className="mt-auto text-[13px] text-muted">
+        <p className="mt-auto text-[13px] text-muted max-sm:order-2">
           Independent concept by Promise James. The family and all figures are invented.
         </p>
       </div>

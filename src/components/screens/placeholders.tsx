@@ -14,10 +14,8 @@ function things(n: number) {
 
 const later = (step: number) => `This screen is built in step ${step}.`;
 
-export function OverviewPlaceholder({ view }: { view?: string }) {
-  const { state } = useStory();
-  const count = summarise(state).review.count;
-
+/** The empty and loading views of the Overview, until step 9. */
+export function OverviewPlaceholder({ view }: { view: "empty" | "loading" }) {
   if (view === "empty") {
     return (
       <Page title="Overview" subtitle="Add your first statement to see what the family owns">
@@ -25,20 +23,9 @@ export function OverviewPlaceholder({ view }: { view?: string }) {
       </Page>
     );
   }
-  if (view === "loading") {
-    return (
-      <Page title="Overview" subtitle="Getting the latest figures">
-        <Placeholder title="Loading state">{later(9)}</Placeholder>
-      </Page>
-    );
-  }
-
   return (
-    <Page title="Overview" subtitle={`Everything the family owns, ${things(count)} need review`}>
-      <Placeholder title="Overview">{later(4)}</Placeholder>
-      <Placeholder id="time-to-cash" title="Time to cash" />
-      <Placeholder id="who-owns-what" title="Who owns what" />
-      <Placeholder id="loans" title="Loans" />
+    <Page title="Overview" subtitle="Getting the latest figures">
+      <Placeholder title="Loading state">{later(9)}</Placeholder>
     </Page>
   );
 }

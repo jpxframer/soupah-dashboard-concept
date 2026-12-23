@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import { changeDocuments, netWorthHistory, octoberNetWorth } from "../src/data/marlowe";
 import {
   ageInMonths,
+  chartScale,
+  overviewSubtitle,
+  reviewText,
+  valuedSentence,
   checkStatement,
   clearState,
   groupTotals,
@@ -254,5 +258,29 @@ describe("saving the state", () => {
     expect(readState(s)).toEqual(startState);
     s.setItem(STORAGE_KEY, JSON.stringify({ harbour: "sold", statement: "added" }));
     expect(readState(s)).toEqual(startState);
+  });
+});
+
+describe("sentences on the Overview", () => {
+  it("subtitle and valued holdings follow the state", () => {
+    expect(overviewSubtitle(startState)).toBe("Everything the family owns, 3 things need review");
+    expect(overviewSubtitle({ ...startState, harbour: "lender" })).toBe("Everything the family owns, 2 things need review");
+    expect(valuedSentence(startState)).toBe("9 holdings valued, 1 without a value");
+  });
+
+  it("review items", () => {
+    expect(reviewText(startState).map((r) => [r.title, r.detail, r.action.label])).toEqual([
+      ["Harbour House has two values", "Appraisal £8.20m, lender £7.40m. The appraisal is in use.", "Choose a value"],
+      ["The art valuation is three years old", "£3.00m, last valued 14 November 2023.", "Add a valuation"],
+      ["The sailing boat has no value yet", "It is listed but not counted in any total.", "Add a value"],
+    ]);
+    expect(reviewText({ ...startState, harbour: "appraisal" }).map((r) => r.id)).toEqual(["art", "boat"]);
+  });
+
+  it("chart scale is £125m to £140m in every state", () => {
+    for (const [harbour, statement] of rows) {
+      const scale = chartScale(netWorthByMonth({ harbour, statement }).map((p) => p.value));
+      expect(scale).toEqual({ min: 125_000, max: 140_000, ticks: [140_000, 135_000, 130_000, 125_000] });
+    }
   });
 });

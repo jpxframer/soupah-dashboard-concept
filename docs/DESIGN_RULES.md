@@ -68,13 +68,15 @@ Exact shadows are in the `.btn`, `.pri` and `.sec` rules of any design file.
 ## Layout
 
 - Sidebar 264px on desktop: family card, search, menu, Needs review, user at the bottom. The active item is a white card with a bold icon.
+- The family card opens a small menu: white, 14px radius, 6px padding, the toast shadow with a #ECECEC line, rows 38px high (44px on tablet and phone) that turn #F3F3F3 on hover.
+- The search shortcut reads "⌘K" on a Mac and "Ctrl K" everywhere else.
 - 1180px and below: four stat cards become two by two, side by side cards stack.
 - 900px and below: the sidebar becomes a top bar with the family card, search and menu. Source and date move under the holding name.
 - 560px and below: one column, full width buttons, status under each holding, Needs review above Holdings, side panels go full screen.
 
 ## Icons
 
-Vuesax only, 18px. Linear by default, Bold for the active menu item and for ticks.
+Vuesax only, 18px. Linear by default, Bold for the active menu item and for ticks. The family card uses the Vuesax down arrow at 16px in #707070, not the up and down arrow in the design files.
 
 ## Words
 

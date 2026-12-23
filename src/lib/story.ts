@@ -20,6 +20,7 @@ import {
   type Owner,
   type Status,
 } from "../data/marlowe";
+import { longDate, money } from "./format";
 
 /** "open" means Harbour House is still disputed, whether or not someone chose to leave it so. */
 export type HarbourChoice = "open" | "appraisal" | "lender";
@@ -215,6 +216,81 @@ export function checkStatement(distributions: number) {
   const computed = s.opening + s.contributions - distributions + s.gain;
   const gap = Math.abs(computed - s.closing);
   return { computed, closing: s.closing, gap, addsUp: gap === 0 };
+}
+
+// Sentences on screen. They are built from the state so they always agree
+// with the figures.
+
+const smallNumbers = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+
+/** 3 becomes "three". Numbers above ten stay as digits. */
+export function numberWord(n: number): string {
+  return smallNumbers[n] ?? String(n);
+}
+
+/** "3 things" or "1 thing". */
+export function things(n: number): string {
+  return `${n} ${n === 1 ? "thing" : "things"}`;
+}
+
+/** "Everything the family owns, 3 things need review". */
+export function overviewSubtitle(state: StoryState): string {
+  const n = summarise(state).review.count;
+  return `Everything the family owns, ${things(n)} ${n === 1 ? "needs" : "need"} review`;
+}
+
+/** "9 holdings valued, 1 without a value". */
+export function valuedSentence(state: StoryState): string {
+  const s = summarise(state);
+  const holdingWord = s.valuedCount === 1 ? "holding" : "holdings";
+  return `${s.valuedCount} ${holdingWord} valued, ${s.unvaluedCount} without a value`;
+}
+
+export interface ReviewText extends ReviewItem {
+  title: string;
+  detail: string;
+  /** What the button does: open the Choose a value panel, or go to Add a statement. */
+  action: { label: string; kind: "choose" | "add" };
+}
+
+/** Title, detail and button for each item on the review list. */
+export function reviewText(state: StoryState): ReviewText[] {
+  const live = holdingsFor(state);
+  return reviewItems(state).map((item) => {
+    const h = live.find((x) => x.id === item.id)!;
+    if (h.status === "disputed") {
+      return {
+        ...item,
+        title: `${h.name} has two values`,
+        detail: `Appraisal ${money(harbourValues.appraisal.value)}, lender ${money(harbourValues.lender.value)}. The appraisal is in use.`,
+        action: { label: "Choose a value", kind: "choose" },
+      };
+    }
+    if (h.status === "outdated") {
+      const years = Math.floor(ageInMonths(h.dated) / 12);
+      return {
+        ...item,
+        title: `The ${h.name.toLowerCase()} valuation is ${numberWord(years)} ${years === 1 ? "year" : "years"} old`,
+        detail: `${money(h.value)}, last valued ${longDate(h.dated)}.`,
+        action: { label: "Add a valuation", kind: "add" },
+      };
+    }
+    return {
+      ...item,
+      title: `The ${h.name.toLowerCase()} has no value yet`,
+      detail: "It is listed but not counted in any total.",
+      action: { label: "Add a value", kind: "add" },
+    };
+  });
+}
+
+/** Bottom and top of the net worth chart: whole £5m steps around the data. */
+export function chartScale(values: number[], step = 5_000) {
+  const min = Math.floor(Math.min(...values) / step) * step;
+  const max = Math.ceil(Math.max(...values) / step) * step;
+  const ticks: number[] = [];
+  for (let v = max; v >= min; v -= step) ticks.push(v);
+  return { min, max, ticks };
 }
 
 // Saving the state between pages and a refresh. Storage can fail
