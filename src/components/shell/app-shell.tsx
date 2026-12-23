@@ -6,7 +6,37 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { HambergerMenuIcon, SearchNormal1Icon } from "@/lib/icons";
 import { FamilyMenu } from "./family-menu";
 import { FIND_HREF } from "./nav";
+import { getScroller } from "./page";
 import { Sidebar } from "./sidebar";
+
+/** Keys that scroll, and elements that use those keys themselves. */
+const SCROLL_KEYS = new Set([" ", "PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown"]);
+const USES_KEYS = "input, textarea, select, [contenteditable], [role=menu], [role=dialog], [role=group], [role=slider]";
+
+function scrollPanelWithKeys(e: KeyboardEvent) {
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !SCROLL_KEYS.has(e.key)) return;
+  const panel = getScroller();
+  if (!panel) return;
+  const active = document.activeElement as HTMLElement | null;
+  // Focus inside the panel: the browser already scrolls it.
+  if (active && panel.contains(active)) return;
+  if (active?.closest(USES_KEYS)) return;
+  // Space presses a focused button.
+  if (e.key === " " && active?.closest("button, [role=button]")) return;
+
+  const page = panel.clientHeight * 0.875;
+  const top = {
+    " ": e.shiftKey ? -page : page,
+    PageUp: -page,
+    PageDown: page,
+    ArrowUp: -40,
+    ArrowDown: 40,
+    Home: -panel.scrollHeight,
+    End: panel.scrollHeight,
+  }[e.key]!;
+  e.preventDefault();
+  panel.scrollBy({ top });
+}
 
 const squareButton =
   "grid size-12 flex-none place-items-center rounded-[14px] bg-surface text-ink-strong shadow-[0_0_0_1px_var(--color-line),0_1px_2px_rgba(40,40,40,.05)]";
@@ -36,6 +66,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("keydown", onKey);
   }, [router]);
 
+  // Above 900px only the panel scrolls, so the browser can't scroll it from the
+  // keyboard until something inside it has focus. Do it here instead.
+  useEffect(() => {
+    document.addEventListener("keydown", scrollPanelWithKeys);
+    return () => document.removeEventListener("keydown", scrollPanelWithKeys);
+  }, []);
+
   // While the phone menu is open: focus its close button, stop the page
   // scrolling behind it, close it with Escape, and close it if the window
   // grows wide enough for the sidebar.
@@ -61,7 +98,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [menuOpen, closeMenu]);
 
   return (
-    <div className="flex min-h-dvh flex-col md:flex-row">
+    <div className="flex min-h-dvh flex-col md:h-dvh md:flex-row md:overflow-hidden">
       <div inert={menuOpen} className="flex items-center gap-2 px-3 pt-3 md:hidden">
         <FamilyMenu variant="top" />
         <span className="flex-1 max-sm:hidden" />
@@ -86,7 +123,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main
         inert={menuOpen}
         id="top"
-        className="m-3 flex min-w-0 flex-none flex-col rounded-3xl bg-surface shadow-[0_0_0_1px_var(--color-line)] md:ml-0 md:flex-1"
+        className="m-3 flex min-w-0 flex-none flex-col rounded-3xl bg-surface shadow-[0_0_0_1px_var(--color-line)] md:ml-0 md:min-h-0 md:flex-1 md:overflow-hidden"
       >
         {children}
       </main>

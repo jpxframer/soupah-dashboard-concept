@@ -55,7 +55,7 @@ export function Sidebar({ open, onClose, closeRef }: Props) {
       aria-label="Main menu"
       onClick={closeOnLink}
       {...(open ? { role: "dialog", "aria-modal": true } : {})}
-      className={`flex w-full flex-col bg-page p-3 md:sticky md:top-0 md:flex md:h-dvh md:min-h-[760px] md:w-[264px] md:flex-none ${
+      className={`flex w-full flex-col bg-page p-3 md:flex md:h-dvh md:w-[264px] md:flex-none md:overflow-y-auto md:[scrollbar-color:var(--color-estimated-sq)_transparent] md:[scrollbar-width:thin] ${
         open ? "max-md:fixed max-md:inset-0 max-md:z-10 max-md:overflow-auto" : "max-md:hidden"
       }`}
     >
