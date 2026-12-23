@@ -74,13 +74,3 @@ export function Page({ title, subtitle, back, actions, phoneBar, children }: Pro
     </>
   );
 }
-
-/** A plain card, used by the placeholder pages until each screen is built. */
-export function Placeholder({ id, title, children }: { id?: string; title: string; children?: ReactNode }) {
-  return (
-    <section id={id} className="scroll-mt-3 rounded-2xl p-4 shadow-[0_0_0_1px_var(--color-line)] sm:p-5">
-      <h2 className="text-base leading-[1.3] font-semibold tracking-[-0.02em]">{title}</h2>
-      {children && <div className="mt-1 text-muted">{children}</div>}
-    </section>
-  );
-}

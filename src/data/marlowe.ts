@@ -354,3 +354,19 @@ export const ownerLabels = [
 ] as const satisfies readonly { owner: Owner; detail: string }[];
 
 export const family ={ name: "Marlowe family", user: "Ruth Marlowe", role: "Editor" };
+
+/** Statements suggested to a family with nothing added yet, on the empty Overview. */
+export const startingStatements = [
+  { document: "Bank statement", fills: "Fills in your cash" },
+  { document: "Custodian statement", fills: "Fills in shares and bonds" },
+  { document: "Property appraisal", fills: "Fills in a home or building" },
+  { document: "Loan agreement", fills: "Fills in what you owe" },
+] as const;
+
+/** What each status means, on the empty Overview. */
+export const statusMeanings = [
+  { status: "verified", meaning: "A recent document backs the figure." },
+  { status: "estimated", meaning: "Carried forward from the last report or appraisal." },
+  { status: "disputed", meaning: "Two documents give different values." },
+  { status: "outdated", meaning: "The document is older than its limit." },
+] as const;

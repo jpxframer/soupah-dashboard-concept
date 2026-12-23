@@ -31,9 +31,20 @@ import { Page } from "@/components/shell/page";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card, CardTitle, Track } from "@/components/ui/card";
 import { Pill, Square, statusLabel } from "@/components/ui/pill";
+import { LoadingContext, useFigures } from "@/components/ui/loading";
 
-export function Overview() {
+/** The Overview. With `loading`, the same layout shows with grey shapes for the figures. */
+export function Overview({ loading = false }: { loading?: boolean }) {
+  return (
+    <LoadingContext value={loading}>
+      <OverviewBody />
+    </LoadingContext>
+  );
+}
+
+function OverviewBody() {
   const { state } = useStory();
+  const { loading, fig } = useFigures();
   const s = summarise(state);
   // After a value is saved here, net worth, the chart and the proven bar count to the new figures.
   const { mix } = useReveal(state);
@@ -43,7 +54,17 @@ export function Overview() {
   return (
     <Page
       title="Overview"
-      subtitle={overviewSubtitle(state)}
+      subtitle={
+        loading ? (
+          // Takes the real subtitle's space, so nothing moves when it arrives.
+          <span className="relative block">
+            <span className="invisible">{overviewSubtitle(state)}</span>
+            <span className="absolute inset-0">Getting the latest figures</span>
+          </span>
+        ) : (
+          overviewSubtitle(state)
+        )
+      }
       actions={
         <>
           <p className="flex flex-none items-center gap-[7px] text-muted">
@@ -132,7 +153,9 @@ export function Overview() {
           ))}
           <div className="mt-[22px] flex justify-between border-t border-line pt-3.5">
             <span className="text-muted">Total borrowed</span>
-            <span className="font-medium">{money(totalLoans)}</span>
+            <span className="font-medium" {...fig}>
+              {money(totalLoans)}
+            </span>
           </div>
         </Card>
       </div>
@@ -141,27 +164,37 @@ export function Overview() {
 }
 
 function Stat({ label, value, children }: { label: string; value: React.ReactNode; children: React.ReactNode }) {
+  const { fig, still } = useFigures();
   return (
     <Card className="flex flex-col gap-2">
       <h2 className="leading-[1.3] text-muted">{label}</h2>
-      <p className="figure">{value}</p>
-      <p className="text-muted">{children}</p>
+      <p className="figure">
+        <span {...fig}>{value}</span>
+      </p>
+      <p className="text-muted">
+        <span {...still}>{children}</span>
+      </p>
     </Card>
   );
 }
 
 /** A label with its amount, then a bar showing its true share of the total. */
 function BarRow({ label, detail, amount, total }: { label: string; detail: string; amount: number; total: number }) {
+  const { fig } = useFigures();
   return (
     <>
       <div className="flex items-center gap-3 pt-4 pb-2">
         <span className="min-w-0 flex-1">
-          {label}
-          <span className="block text-[13px] text-muted">{detail}</span>
+          <span {...fig}>{label}</span>
+          <span className="block text-[13px] text-muted">
+            <span {...fig}>{detail}</span>
+          </span>
         </span>
-        <span className="font-medium">{money(amount)}</span>
+        <span className="font-medium" {...fig}>
+          {money(amount)}
+        </span>
       </div>
-      <Track share={amount / total} className="w-full" />
+      <Track share={amount / total} className="w-full" {...fig} />
     </>
   );
 }
@@ -171,20 +204,24 @@ function Proven({ mix }: { mix: Mix }) {
   const s = summarise(state);
   const drawnAmount = (st: (typeof countedStatuses)[number]) => mix((x) => summarise(x).byStatus[st].amount);
   const filled = countedStatuses.filter((st) => drawnAmount(st) > 0);
+  const { fig } = useFigures();
 
   return (
     <Card className="flex flex-col">
       <CardTitle>How much is proven</CardTitle>
       <p className="mt-3.5 mb-4 flex items-baseline gap-2.5">
-        <span className="figure">
+        <span className="figure" {...fig}>
           <Counting shown={percent(Math.round(mix((x) => summarise(x).proven.percent)))} final={percent(s.proven.percent)} />
         </span>
-        <span className="text-muted">backed by a recent document</span>
+        <span className="text-muted" {...fig}>
+          backed by a recent document
+        </span>
       </p>
       <div
         role="img"
         aria-label={filled.map((st) => `${percent(s.byStatus[st].percent)} ${statusLabel[st].toLowerCase()}`).join(", ")}
         className="mb-3.5 flex h-2 gap-[3px]"
+        {...fig}
       >
         {filled.map((st) => (
           <i
@@ -199,15 +236,19 @@ function Proven({ mix }: { mix: Mix }) {
           const a = s.byStatus[st];
           return (
             <div key={st} className="flex items-center gap-3 border-t border-line py-[9px]">
-              <Square status={st} />
+              <Square status={st} {...fig} />
               <span className="flex-1">{statusLabel[st]}</span>
               {a.amount > 0 ? (
                 <>
-                  <span>{money(a.amount)}</span>
-                  <span className="w-9 text-right text-muted">{percent(a.percent)}</span>
+                  <span {...fig}>{money(a.amount)}</span>
+                  <span className="w-9 text-right text-muted" {...fig}>
+                    {percent(a.percent)}
+                  </span>
                 </>
               ) : (
-                <span className="text-muted">None</span>
+                <span className="text-muted" {...fig}>
+                  None
+                </span>
               )}
             </div>
           );
@@ -248,6 +289,7 @@ function Holdings() {
   const cell = "border-t border-line py-[13px] pr-3 text-left font-normal group-last:pb-0";
   const wide = "max-md:hidden";
   const notPhone = "max-sm:hidden";
+  const { fig } = useFigures();
 
   return (
     <Card id="holdings" className="max-sm:order-1">
@@ -273,32 +315,40 @@ function Holdings() {
             return (
               <tr key={h.group ?? h.id} className="group">
                 <th scope="row" className={cell}>
-                  <span className="font-medium">{h.name}</span>
+                  <span className="font-medium" {...fig}>
+                    {h.name}
+                  </span>
                   <span className="block text-[13px] text-muted md:hidden">
-                    {h.source}, {shortDate(h.dated)}
+                    <span {...fig}>
+                      {h.source}, {shortDate(h.dated)}
+                    </span>
                   </span>
                   <span className="mt-2 block sm:hidden">
-                    <Pill status={h.status} />
+                    <Pill status={h.status} {...fig} />
                   </span>
                 </th>
-                <td className={`${cell} ${wide}`}>{h.source}</td>
-                <td className={`${cell} text-muted ${wide}`}>{shortDate(h.dated)}</td>
+                <td className={`${cell} ${wide}`}>
+                  <span {...fig}>{h.source}</span>
+                </td>
+                <td className={`${cell} text-muted ${wide}`}>
+                  <span {...fig}>{shortDate(h.dated)}</span>
+                </td>
                 <td className={`${cell} ${notPhone}`}>
                   <span className="flex items-center gap-3">
-                    <Track share={share} />
-                    {percent(Math.round(share * 100))}
+                    <Track share={share} {...fig} />
+                    <span {...fig}>{percent(Math.round(share * 100))}</span>
                   </span>
                 </td>
                 <td className={`${cell} ${wide}`}>
-                  <span className={!h.change ? "text-muted" : h.change > 0 ? "text-up" : "text-ink"}>
+                  <span className={!h.change ? "text-muted" : h.change > 0 ? "text-up" : "text-ink"} {...fig}>
                     {change(h.change)}
                   </span>
                 </td>
                 <td className={`${cell} ${notPhone}`}>
-                  <Pill status={h.status} />
+                  <Pill status={h.status} {...fig} />
                 </td>
                 <td className="border-t border-line py-[13px] text-right font-medium whitespace-nowrap group-last:pb-0 max-sm:align-top">
-                  {money(h.value)}
+                  <span {...fig}>{money(h.value)}</span>
                 </td>
               </tr>
             );
@@ -313,12 +363,14 @@ function NeedsReview() {
   const { state } = useStory();
   const choose = useChooseValue();
   const items = reviewText(state);
+  const { loading, fig, still } = useFigures();
 
   return (
     <Card>
       <div className="mb-3.5 flex items-center justify-between gap-3">
         <CardTitle>Needs review</CardTitle>
         <Link
+          {...still}
           href="/review"
           className="text-muted underline decoration-estimated-sq underline-offset-[3px] hover:text-ink"
         >
@@ -330,17 +382,26 @@ function NeedsReview() {
           key={item.id}
           className="flex items-center gap-3 border-t border-line py-[19px] last:pb-0 max-sm:flex-wrap max-sm:items-start max-sm:py-4"
         >
-          <Square status={item.status} className="max-sm:mt-[5px]" />
+          <Square status={item.status} className="max-sm:mt-[5px]" {...fig} />
           <span className="min-w-0 flex-1">
-            <span className="font-medium">{item.title}</span>
-            <span className="block text-muted">{item.detail}</span>
+            <span className="font-medium" {...fig}>
+              {item.title}
+            </span>
+            <span className="block text-muted">
+              <span {...fig}>{item.detail}</span>
+            </span>
           </span>
           {item.action.kind === "choose" ? (
-            <Button data-choose-value onClick={(e) => choose(e.currentTarget)} className="max-sm:basis-full">
+            <Button
+              data-choose-value={loading ? undefined : true}
+              onClick={(e) => choose(e.currentTarget)}
+              className="max-sm:basis-full"
+              {...still}
+            >
               {item.action.label}
             </Button>
           ) : (
-            <ButtonLink href={item.action.href ?? "/add"} className="max-sm:basis-full">
+            <ButtonLink href={item.action.href ?? "/add"} className="max-sm:basis-full" {...still}>
               {item.action.label}
             </ButtonLink>
           )}
@@ -352,6 +413,7 @@ function NeedsReview() {
 
 function LatestStatements() {
   const { state } = useStory();
+  const { fig } = useFigures();
   return (
     <Card>
       <div className="mb-3.5 flex items-center justify-between gap-3">
@@ -361,10 +423,16 @@ function LatestStatements() {
       {latestStatementsFor(state).map((st) => (
         <div key={st.name} className="flex items-center gap-3 border-t border-line py-[9px]">
           <span className="min-w-0 flex-1">
-            <span className="font-medium">{st.name}</span>
-            <span className="block text-[13px] text-muted">{st.holding}</span>
+            <span className="font-medium" {...fig}>
+              {st.name}
+            </span>
+            <span className="block text-[13px] text-muted">
+              <span {...fig}>{st.holding}</span>
+            </span>
           </span>
-          <span className="text-muted">{st.added}</span>
+          <span className="text-muted" {...fig}>
+            {st.added}
+          </span>
         </div>
       ))}
     </Card>

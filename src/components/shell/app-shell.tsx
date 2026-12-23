@@ -10,6 +10,7 @@ import { getScroller } from "./scroll";
 import { Sidebar } from "./sidebar";
 import { ChooseValueProvider } from "./choose-value";
 import { ToastProvider } from "./toast";
+import { useAnnouncement } from "@/lib/view";
 
 /** Keys that scroll, and elements that use those keys themselves. */
 const SCROLL_KEYS = new Set([" ", "PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown"]);
@@ -100,6 +101,16 @@ export function AppShell({ children }: { children: ReactNode }) {
     };
   }, [menuOpen, closeMenu]);
 
+  // The page was hidden until the saved choices were applied (see the layout).
+  // By the frame after this, every part has drawn with them, so show it.
+  useEffect(() => {
+    const show = () => document.documentElement.classList.remove("story-wait");
+    const frame = requestAnimationFrame(() => requestAnimationFrame(show));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  const announcement = useAnnouncement();
+
   return (
     <ToastProvider>
     <ChooseValueProvider>
@@ -132,6 +143,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         {children}
       </main>
+      <p aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
     </div>
     </ChooseValueProvider>
     </ToastProvider>

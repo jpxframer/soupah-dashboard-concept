@@ -3,6 +3,7 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { money } from "@/lib/format";
 import { chartScale } from "@/lib/story";
+import { useFigures } from "@/components/ui/loading";
 
 export interface MonthPoint {
   month: string;
@@ -22,6 +23,7 @@ const H = 180;
  * new value; screen readers always get `points`, the final values.
  */
 export function NetWorthChart({ points, drawn = points }: { points: MonthPoint[]; drawn?: MonthPoint[] }) {
+  const { loading, fig } = useFigures();
   const last = points.length - 1;
   const [active, setActive] = useState<number | null>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -52,7 +54,7 @@ export function NetWorthChart({ points, drawn = points }: { points: MonthPoint[]
     <>
       <div className="mb-[22px] flex items-center justify-between gap-x-3 gap-y-0.5 max-sm:flex-wrap">
         <h2 className="text-base leading-[1.3] font-semibold tracking-[-0.02em]">Net worth over 12 months</h2>
-        <p aria-hidden="true">
+        <p aria-hidden="true" {...fig}>
           <span className="text-muted">
             {p.month} {p.year}
           </span>{" "}
@@ -63,7 +65,9 @@ export function NetWorthChart({ points, drawn = points }: { points: MonthPoint[]
       <div className="flex gap-3.5">
         <div aria-hidden="true" className="flex h-48 flex-col justify-between text-[13px] leading-none text-muted">
           {ticks.map((t) => (
-            <span key={t}>£{t / 1000}m</span>
+            <span key={t} {...fig}>
+              £{t / 1000}m
+            </span>
           ))}
         </div>
 
@@ -86,6 +90,7 @@ export function NetWorthChart({ points, drawn = points }: { points: MonthPoint[]
                 strokeWidth="1"
                 vectorEffect="non-scaling-stroke"
               />
+              {!loading && (
               <path
                 d={line}
                 fill="none"
@@ -94,15 +99,18 @@ export function NetWorthChart({ points, drawn = points }: { points: MonthPoint[]
                 strokeLinejoin="round"
                 vectorEffect="non-scaling-stroke"
               />
+              )}
             </svg>
 
+            {!loading && (
             <span
               aria-hidden="true"
               className="pointer-events-none absolute -mt-1.5 -ml-1.5 size-3 rounded bg-brand shadow-[0_0_0_3px_var(--color-surface)] motion-safe:transition-[left,top] motion-safe:duration-150"
               style={{ left: `${left(shown)}%`, top: `${(y(p.value) / H) * 100}%` }}
             />
+            )}
 
-            <div role="group" aria-label="Net worth by month. Use the arrow keys to move between months.">
+            <div role="group" aria-label="Net worth by month. Use the arrow keys to move between months." inert={loading}>
               {points.map((pt, i) => (
                 <button
                   key={`${pt.month}${pt.year}`}
@@ -127,7 +135,7 @@ export function NetWorthChart({ points, drawn = points }: { points: MonthPoint[]
                       i === shown ? "text-ink" : "text-muted"
                     } ${i % 2 === 0 && i !== last ? "max-sm:hidden" : ""}`}
                   >
-                    {pt.month}
+                    <span {...fig}>{pt.month}</span>
                   </span>
                 </button>
               ))}
@@ -136,6 +144,7 @@ export function NetWorthChart({ points, drawn = points }: { points: MonthPoint[]
         </div>
       </div>
 
+      {!loading && (
       <table className="sr-only">
         <caption>Net worth at the end of each month</caption>
         <thead>
@@ -155,6 +164,7 @@ export function NetWorthChart({ points, drawn = points }: { points: MonthPoint[]
           ))}
         </tbody>
       </table>
+      )}
     </>
   );
 }

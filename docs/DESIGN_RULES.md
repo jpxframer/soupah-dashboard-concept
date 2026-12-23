@@ -38,7 +38,9 @@ The design files use a few greys that are not in these tables. Don't add them. U
 | #F6F6F6 | #F7F7F7 | Loading shapes |
 | #E4E4E4, #E6E6E6 | #ECECEC | Borders |
 
-The loading shimmer is allowed. It is the only gradient besides the secondary button.
+The loading shimmer is allowed. It is the only gradient besides the secondary button. It runs from #ECECEC to #F7F7F7 and stands still with reduced motion. Each shape takes exactly the space of the figure it stands for, and keeps the rounding of a pill or a bar.
+
+On the empty Overview, £– uses #BDBDBD, not the design file's #B5B5B5.
 
 In Choose a value, the stretch between the two dots is #B3382C at 40% opacity.
 
