@@ -80,7 +80,12 @@ A family sees its net worth. One house has two values. Someone settles it and th
 **Holdings**
 - Status filters, search and Kind or Owner grouping all work together. The bar, total and table follow.
 - No match shows "No holding matches" with Clear.
-- Download saves the visible rows as a CSV file.
+- The bar: one block per counted holding, as wide as its true share of everything owned, coloured by status. The sailing boat has no block. Hover, focus or tap a block to read its name, value, share and status. Arrow keys, Home and End move between blocks. On touch, sliding a finger along the bar picks whatever block is under it, so thin blocks like Art are easy to reach. Blocks the filter or search hides fade, and the label reads "Shown, of £146.00m owned" with the shown total.
+- A status filter appears only while it has something in it, so Disputed goes once Harbour House is settled. Each shows its count.
+- Search matches name, owner, source or kind as you type. Find a holding, Ctrl K and ⌘K open Holdings with the search focused, also from Holdings itself.
+- Each group row shows its subtotal. The subtotals add up to the total shown.
+- Download saves the visible rows as a CSV file named with the date of the figures, holdings-2026-11-30.csv. It opens cleanly in Excel: the £ sign survives, dates read 2026-11-30, values are whole pounds, and the sailing boat says Not counted. Download is off when no rows show.
+- Choose a value is not on the Harbour House row, because the design does not show it there. It stays on the Overview and the Review list.
 - Add a holding: cut.
 
 **Empty**

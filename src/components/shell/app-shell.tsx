@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { HambergerMenuIcon, SearchNormal1Icon } from "@/lib/icons";
 import { FamilyMenu } from "./family-menu";
-import { FIND_HREF } from "./nav";
+import { askToFind, FIND_HREF } from "./nav";
 import { getScroller } from "./scroll";
 import { Sidebar } from "./sidebar";
 import { ChooseValueProvider } from "./choose-value";
@@ -62,6 +62,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         e.preventDefault();
         setMenuOpen(false);
         router.push(FIND_HREF);
+        askToFind();
       }
     };
     document.addEventListener("keydown", onKey);
@@ -106,7 +107,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div inert={menuOpen} className="flex items-center gap-2 px-3 pt-3 md:hidden">
         <FamilyMenu variant="top" />
         <span className="flex-1 max-sm:hidden" />
-        <Link href={FIND_HREF} aria-label="Find a holding" className={squareButton}>
+        <Link href={FIND_HREF} onClick={askToFind} aria-label="Find a holding" className={squareButton}>
           <SearchNormal1Icon />
         </Link>
         <button
