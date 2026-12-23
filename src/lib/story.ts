@@ -280,7 +280,8 @@ export interface ReviewText extends ReviewItem {
   title: string;
   detail: string;
   /** What the button does: open the Choose a value panel, or go to Add a statement. */
-  action: { label: string; kind: "choose" | "add" };
+  /** For "add", href opens Add a statement for this holding. */
+  action: { label: string; kind: "choose" | "add"; href?: string };
 }
 
 /** Title, detail and button for each item on the review list. */
@@ -302,14 +303,14 @@ export function reviewText(state: StoryState): ReviewText[] {
         ...item,
         title: `The ${h.name.toLowerCase()} valuation is ${numberWord(years)} ${years === 1 ? "year" : "years"} old`,
         detail: `${money(h.value)}, last valued ${longDate(h.dated)}.`,
-        action: { label: "Add a valuation", kind: "add" },
+        action: { label: "Add a valuation", kind: "add", href: `/add?for=${h.id}` },
       };
     }
     return {
       ...item,
       title: `The ${h.name.toLowerCase()} has no value yet`,
       detail: "It is listed but not counted in any total.",
-      action: { label: "Add a value", kind: "add" },
+      action: { label: "Add a value", kind: "add", href: `/add?for=${h.id}` },
     };
   });
 }
@@ -887,4 +888,18 @@ export function settledFor(state: StoryState) {
     list.unshift({ holding: "Harbour House", what, by, on });
   }
   return list;
+}
+
+// Add a statement for a holding on the review list
+
+/** The note at the top of Add a statement, when it was opened for Art or the sailing boat. Anything else gives null. */
+export function addNoteFor(id: string | undefined): { title: string; body: string } | null {
+  const intro = `This demo has one sample statement, and it is for ${baseHoldings.find((h) => h.id === newStatement.holding)!.name}.`;
+  if (id === "art") {
+    return { title: "Art needs a new valuation", body: `${intro} In the real product you would add the art valuation here.` };
+  }
+  if (id === "boat") {
+    return { title: "The sailing boat needs a value", body: `${intro} In the real product you would add the sailing boat's value here.` };
+  }
+  return null;
 }

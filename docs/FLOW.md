@@ -29,14 +29,14 @@ A family sees its net worth. One house has two values. Someone settles it and th
 - Time to cash, Loans, Who owns what: go to the Overview and scroll to that card.
 - Needs review heading: `/review`. Each item under it: `/review`, scrolled to that item.
 - Settings: cut.
-- Messages with Undo close when you go to another page, and by themselves after 8 seconds. The timer pauses only while a mouse is over the message or keyboard focus is inside it. A message that arrives with a page change, like Private funds on Holdings, gets its own 8 seconds there.
+- Messages with Undo close when you go to another page, and by themselves after 8 seconds. The timer pauses only while a mouse is over the message, or while you are using the keyboard and focus is inside it. Focus the app moves into the message after a click or a tap does not pause it. If it closes with focus inside, focus moves to Choose a value if it is there, otherwise to the page title. A message that arrives with a page change, like Private funds on Holdings, gets its own 8 seconds there.
 
 **Overview**
 - "+£1.00m since October": `/changes`.
 - Chart: hover, tap or focus a month to read its value.
 - Add statement: `/add`. View all: `/holdings`. "3 things": `/review`.
 - Choose a value: opens the panel.
-- Add a valuation, Add a value: `/add`.
+- Add a valuation, Add a value: `/add?for=art` and `/add?for=boat`. See Add a statement.
 - Date button: show it as plain text, not a button.
 
 **Choose a value**
@@ -54,6 +54,7 @@ A family sees its net worth. One house has two values. Someone settles it and th
 - A reason given with a choice shows under "Chosen by Ruth, 3 Dec": on the Harbour House document card with the lender value, or under Harbour House in "Did not move" when the appraisal was kept.
 
 **Add a statement**
+- Opened for a holding on the review list (`/add?for=art` or `/add?for=boat`), a note at the top says what that holding needs: "Art needs a new valuation" or "The sailing boat needs a value", then "This demo has one sample statement, and it is for Private funds. In the real product you would add the art valuation here." (or "the sailing boat's value"), with "Back to Review list". The sample statement still works below it. Any other value shows the normal page.
 - Use the sample statement: starts the reading steps. Reading takes about 3 seconds and can be cancelled.
 - Dropping or choosing a real file is cut, so the demo never touches anyone's documents. Keep the drop area look with one button. Its words say this: "Try it with a sample statement", and that the demo never opens files from your computer. No "Take a photo".
 - Reading now only appears once reading starts. Each step shows as it finishes. Once read, Check the figures becomes the main button.
@@ -74,7 +75,7 @@ A family sees its net worth. One house has two values. Someone settles it and th
 - If the statement was already added, `/add/check` says so and links to Holdings. If the sample statement has not been opened yet, it says so and offers "Use the sample statement".
 
 **Review list**
-- Choose a value opens the same panel. Add a valuation and Add a value go to `/add`.
+- Choose a value opens the same panel. Add a valuation and Add a value go to `/add?for=art` and `/add?for=boat`.
 - When only two items are left, the text and totals follow.
 - Saving a value here does not scroll. The Harbour House card goes, and focus moves to the message, which has Undo.
 - How much is in doubt: one block per item that has a value, each its true share of everything owned. The boat says Not counted.
@@ -84,7 +85,7 @@ A family sees its net worth. One house has two values. Someone settles it and th
 **Holdings**
 - Status filters, search and Kind or Owner grouping all work together. The bar, total and table follow.
 - No match shows "No holding matches" with Clear.
-- The bar: one block per counted holding, as wide as its true share of everything owned, coloured by status. The sailing boat has no block. Hover, focus or tap a block to read its name, value, share and status. Arrow keys, Home and End move between blocks. On touch, sliding a finger along the bar picks whatever block is under it, so thin blocks like Art are easy to reach. Blocks the filter or search hides fade, and the label reads "Shown, of £146.00m owned" with the shown total.
+- The bar: one block per counted holding, as wide as its true share of everything owned, coloured by status. The sailing boat has no block. Hover, focus or tap a block to read its name, value, share and status. Arrow keys, Home and End move between blocks. On touch, sliding a finger along the bar picks whatever block is under it, so thin blocks like Art are easy to reach. On phone the details always keep room for two lines, so tapping a block never moves the bar. Blocks the filter or search hides fade, and the label reads "Shown, of £146.00m owned" with the shown total.
 - A status filter appears only while it has something in it, so Disputed goes once Harbour House is settled. Each shows its count.
 - Search matches name, owner, source or kind as you type. Find a holding, Ctrl K and ⌘K open Holdings with the search focused, also from Holdings itself.
 - Each group row shows its subtotal. The subtotals add up to the total shown.

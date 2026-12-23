@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   AGE_SCALE_MONTHS,
+  addNoteFor,
   ageLabel,
   doubtView,
   reviewCards,
@@ -124,5 +125,25 @@ describe("settled recently", () => {
       holding: "Harbour House", what: "The lender value was chosen", by: "Ruth", on: "3 Dec",
     });
     expect(settledFor({ harbour: "appraisal", statement: "none" })[0].what).toBe("The appraisal was kept");
+  });
+});
+
+describe("add a statement for a holding", () => {
+  it("links Art and the boat to their own Add a statement page", () => {
+    const cards = reviewCards({ harbour: "open", statement: "none" });
+    expect(cards.map((c) => c.action.href)).toEqual([undefined, "/add?for=art", "/add?for=boat"]);
+  });
+
+  it("says what each needs, and that the sample is for Private funds", () => {
+    expect(addNoteFor("art")).toEqual({
+      title: "Art needs a new valuation",
+      body: "This demo has one sample statement, and it is for Private funds. In the real product you would add the art valuation here.",
+    });
+    expect(addNoteFor("boat")?.title).toBe("The sailing boat needs a value");
+    expect(addNoteFor("boat")?.body).toContain("add the sailing boat's value here.");
+  });
+
+  it("shows the normal page for anything else", () => {
+    for (const id of [undefined, "", "harbour", "xyz", "Art"]) expect(addNoteFor(id)).toBeNull();
   });
 });

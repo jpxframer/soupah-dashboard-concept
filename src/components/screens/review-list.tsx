@@ -85,7 +85,7 @@ function ReviewItemCard({ card }: { card: ReviewCard }) {
             {card.action.label}
           </Button>
         ) : (
-          <ButtonLink href="/add" className="max-sm:basis-full">
+          <ButtonLink href={card.action.href ?? "/add"} className="max-sm:basis-full">
             {card.action.label}
           </ButtonLink>
         )}

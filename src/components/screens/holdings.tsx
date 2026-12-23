@@ -342,7 +342,7 @@ function Bar({
           <h2 className="mb-2 text-muted">{label}</h2>
           <p className="figure">{money(total)}</p>
         </div>
-        <p aria-live="polite" className="min-h-[1.45em] text-muted max-sm:basis-full">
+        <p aria-live="polite" className="min-h-lh text-muted max-sm:min-h-[2lh] max-sm:basis-full">
           {current ? (
             <>
               <span className="font-medium text-ink">{current.name}</span>, {money(current.value)},{" "}
