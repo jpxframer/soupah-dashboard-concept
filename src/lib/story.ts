@@ -19,7 +19,10 @@ import {
   newStatement,
   octoberNetWorth,
   otherProperties,
+  overviewOrder,
   privateFundsWithinYear,
+  reviewPages,
+  settledRecently,
   statementsOnFile,
   type Holding,
   type HoldingId,
@@ -277,7 +280,8 @@ export interface ReviewText extends ReviewItem {
   title: string;
   detail: string;
   /** What the button does: open the Choose a value panel, or go to Add a statement. */
-  action: { label: string; kind: "choose" | "add" };
+  /** For "add", href opens Add a statement for this holding. */
+  action: { label: string; kind: "choose" | "add"; href?: string };
 }
 
 /** Title, detail and button for each item on the review list. */
@@ -299,14 +303,14 @@ export function reviewText(state: StoryState): ReviewText[] {
         ...item,
         title: `The ${h.name.toLowerCase()} valuation is ${numberWord(years)} ${years === 1 ? "year" : "years"} old`,
         detail: `${money(h.value)}, last valued ${longDate(h.dated)}.`,
-        action: { label: "Add a valuation", kind: "add" },
+        action: { label: "Add a valuation", kind: "add", href: `/add?for=${h.id}` },
       };
     }
     return {
       ...item,
       title: `The ${h.name.toLowerCase()} has no value yet`,
       detail: "It is listed but not counted in any total.",
-      action: { label: "Add a value", kind: "add" },
+      action: { label: "Add a value", kind: "add", href: `/add?for=${h.id}` },
     };
   });
 }
@@ -737,4 +741,165 @@ export function holdingsCsv(rows: LiveHolding[], owned: number): string {
 /** "holdings-2026-11-30.csv": named after the date the figures are at. */
 export function csvFileName(): string {
   return `holdings-${AS_OF}.csv`;
+}
+
+// Review list
+
+/** One line of evidence inside a review card: a document and what it says. */
+export interface Evidence {
+  label: string;
+  detail: string;
+  /** A figure on the right, or words in muted text when there is no figure. */
+  value?: string;
+  note?: string;
+  inUse?: boolean;
+}
+
+export interface ReviewCard extends ReviewText {
+  evidence: Evidence[];
+  footer: string;
+}
+
+/** The cards on the Review list, the biggest effect on net worth first. */
+export function reviewCards(state: StoryState): ReviewCard[] {
+  return reviewText(state).map((item) => {
+    const h = holdingsFor(state).find((x) => x.id === item.id)!;
+    if (item.status === "disputed") {
+      const { appraisal, lender } = harbourValues;
+      return {
+        ...item,
+        evidence: [
+          { label: appraisal.source, detail: `${shortDate(appraisal.dated)}, page ${appraisal.page}`, value: money(appraisal.value), inUse: true },
+          { label: lender.source, detail: `${shortDate(lender.dated)}, page ${lender.page}`, value: money(lender.value) },
+        ],
+        footer: `The lender value would take ${money(appraisal.value - lender.value)} off net worth.`,
+      };
+    }
+    if (item.status === "outdated") {
+      const due = addMonths(h.dated, h.limitMonths);
+      const lateYears = Math.floor((ageInMonths(h.dated) - h.limitMonths) / 12);
+      const late =
+        lateYears >= 1
+          ? `${capital(numberWord(lateYears))} ${lateYears === 1 ? "year" : "years"} late`
+          : "Late";
+      return {
+        ...item,
+        evidence: [
+          { label: h.source, detail: `${shortDate(h.dated)}, page ${reviewPages.art}`, value: money(h.value), inUse: true },
+          { label: "New valuation", detail: `Was due ${shortDate(due)}`, note: late },
+        ],
+        footer: `${money(h.value)} of net worth rests on this one document.`,
+      };
+    }
+    return {
+      ...item,
+      evidence: [{ label: h.source, detail: `${shortDate(h.dated)}, page ${reviewPages.boat}`, note: "Named, no value given" }],
+      footer: "It is not counted in net worth.",
+    };
+  });
+}
+
+function capital(word: string): string {
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}
+
+/** The date a number of whole months after an ISO date, as ISO. */
+function addMonths(iso: string, months: number): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const date = new Date(Date.UTC(y, m - 1 + months, d));
+  return date.toISOString().slice(0, 10);
+}
+
+/** How much is in doubt, with a row per review item and the shares for the bar. */
+export function doubtView(state: StoryState) {
+  const s = summarise(state);
+  const items = reviewItems(state);
+  const live = holdingsFor(state);
+  return {
+    total: s.review.inDoubt,
+    owned: s.owned,
+    rows: items.map((item) => ({
+      id: item.id,
+      name: live.find((h) => h.id === item.id)!.name,
+      status: item.status,
+      value: item.value,
+      /** True share of everything owned, 0 to 1. */
+      share: item.value === null ? 0 : item.value / s.owned,
+    })),
+  };
+}
+
+export interface AgeRow {
+  id: string;
+  name: string;
+  source: string;
+  months: number;
+  limitMonths: number;
+  past: boolean;
+  label: string;
+}
+
+/** The chart runs from new to 40 months, so a year fills 30% of the track. */
+export const AGE_SCALE_MONTHS = 40;
+
+/** "Up to date", "9 months" or "3 years". */
+export function ageLabel(months: number): string {
+  if (months < 1) return "Up to date";
+  if (months < 12) {
+    const n = Math.round(months);
+    return `${n} ${n === 1 ? "month" : "months"}`;
+  }
+  const years = Math.floor(months / 12);
+  return `${years} ${years === 1 ? "year" : "years"}`;
+}
+
+/** How old each counted value is at AS_OF, the oldest first. The three other properties share one row. */
+export function valueAges(state: StoryState): AgeRow[] {
+  const rows: AgeRow[] = [];
+  let grouped = false;
+  for (const h of counted(holdingsFor(state))) {
+    if (h.group === "otherProperties") {
+      if (grouped) continue;
+      grouped = true;
+    }
+    const months = ageInMonths(h.dated);
+    const isGroup = h.group === "otherProperties";
+    rows.push({
+      id: isGroup ? "otherProperties" : h.id,
+      name: isGroup ? otherProperties.name : h.name,
+      source: isGroup ? otherProperties.source : h.id === "harbour" ? `${h.source}, in use now` : h.source,
+      months,
+      limitMonths: h.limitMonths,
+      past: months > h.limitMonths,
+      label: ageLabel(months),
+    });
+  }
+  // Same age: the order the Overview lists them in, so Cash comes before shares.
+  const place = (id: string) => (overviewOrder as readonly string[]).indexOf(id);
+  return rows.sort((a, b) => b.months - a.months || place(a.id) - place(b.id));
+}
+
+/** Settled recently, newest first. A chosen Harbour House value joins the top. */
+export function settledFor(state: StoryState) {
+  const list: { holding: string; what: string; by: string; on: string }[] = [...settledRecently];
+  if (state.harbour !== "open") {
+    const { by, on } = harbourValues.chosen;
+    const what = state.harbour === "lender" ? "The lender value was chosen" : "The appraisal was kept";
+    list.unshift({ holding: "Harbour House", what, by, on });
+  }
+  return list;
+}
+
+// Add a statement for a holding on the review list
+
+/** The note at the top of Add a statement, when it was opened for Art or the sailing boat. Anything else gives null. */
+export function addNoteFor(id: string | undefined): { title: string; body: string } | null {
+  const intro = `This demo has one sample statement, and it is for ${baseHoldings.find((h) => h.id === newStatement.holding)!.name}.`;
+  if (id === "art") {
+    return { title: "Art needs a new valuation", body: `${intro} In the real product you would add the art valuation here.` };
+  }
+  if (id === "boat") {
+    return { title: "The sailing boat needs a value", body: `${intro} In the real product you would add the sailing boat's value here.` };
+  }
+  return null;
 }

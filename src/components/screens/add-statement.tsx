@@ -11,15 +11,17 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { Pill } from "@/components/ui/pill";
 import { shortDate } from "@/lib/format";
 import { ArrowRightIcon, ClockIcon, DocumentTextIcon, DocumentUploadIcon, TickCircleBoldIcon, Warning2BoldIcon } from "@/lib/icons";
-import { expectedFor, recentFor, statementMessage } from "@/lib/story";
+import { addNoteFor, expectedFor, recentFor, statementMessage } from "@/lib/story";
 import { useStory } from "@/lib/use-story";
 
 const READING_MS = 3000;
 /** When each step finishes, as a share of the reading time. */
 const STEP_ENDS = [0.25, 0.6, 1];
 
-export function AddStatement() {
+export function AddStatement({ forId }: { forId?: string }) {
   const { state, setOpened } = useStory();
+  // Opened from Art or the sailing boat on the review list. Anything else shows the normal page.
+  const note = addNoteFor(forId);
   const added = state.statement === "added";
   // When reading started on this visit, and the time now. Opened but not
   // started on this visit means it was read before.
@@ -48,6 +50,21 @@ export function AddStatement() {
 
   return (
     <Page title="Add a statement" back={{ href: "/", label: "Overview" }}>
+      {note && (
+        <Card aria-labelledby="add-note">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="min-w-0 flex-[1_1_280px]">
+              <CardTitle>
+                <span id="add-note">{note.title}</span>
+              </CardTitle>
+              <p className="mt-1 text-muted">{note.body}</p>
+            </div>
+            <ButtonLink href="/review" className="max-sm:basis-full">
+              Back to Review list
+            </ButtonLink>
+          </div>
+        </Card>
+      )}
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-3">
           <Card className="p-3! max-sm:p-3!">

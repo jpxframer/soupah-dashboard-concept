@@ -1,7 +1,8 @@
 "use client";
 
 // One short message at a time, with Undo. It closes by itself after 8 seconds
-// (paused while the pointer is over it or focus is inside it), and when you
+// (paused while a mouse is over it, or while you use the keyboard and focus is
+// inside it), and when you
 // move to another page. Above 900px it sits just under the page header, so it
 // never covers the header buttons; at 900px and below it sits at the bottom.
 
@@ -11,6 +12,18 @@ import { AddIcon, TickCircleBoldIcon } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 
 const SHOW_MS = 8000;
+
+// How the person last acted: with keys, or with a mouse, pen or finger.
+// The browser's own :focus-visible guess also counts focus that the app moves
+// by itself after a click, which would hold the message open for good.
+let lastInput: "keyboard" | "pointer" = "pointer";
+let watching = false;
+function watchInput() {
+  if (watching) return;
+  watching = true;
+  window.addEventListener("keydown", () => (lastInput = "keyboard"), true);
+  window.addEventListener("pointerdown", () => (lastInput = "pointer"), true);
+}
 
 interface Message {
   id: number;
@@ -40,6 +53,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     [],
   );
   const close = useCallback(() => setMessage(null), []);
+  useEffect(watchInput, []);
 
   // Leaving the page the message belongs to closes it. A message on its way
   // to another page waits until that page is showing.
@@ -130,8 +144,10 @@ function Toast({ message, onClose }: { message: Message; onClose: () => void }) 
       // the finger that tapped, and that must not hold it open.
       onPointerEnter={(e) => setHovered(e.pointerType === "mouse")}
       onPointerLeave={() => setHovered(false)}
-      // Only keyboard focus pauses it: focus moved here after a click does not.
-      onFocus={(e) => setFocused(e.target.matches(":focus-visible"))}
+      // Focus inside pauses it only while the keyboard is in use. Focus the app
+      // moves here after a click or a tap does not.
+      onFocus={() => setFocused(lastInput === "keyboard")}
+      onKeyDown={() => setFocused(true)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
       }}

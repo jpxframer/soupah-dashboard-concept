@@ -44,6 +44,8 @@ In Choose a value, the stretch between the two dots is #B3382C at 40% opacity.
 
 In Holdings, the No value square uses #ECECEC, not the design file's #E9E9E9.
 
+On the Review list, the grey part of the How much is in doubt bar uses Fill #F3F3F3, like every bar track, not the design file's #E9E9E9.
+
 In "How much is proven", a status with nothing in it keeps its row but shows "None" in muted text, with no percentage, and is left out of the coloured bar. Never show £0.00m or 0%.
 
 ## Type

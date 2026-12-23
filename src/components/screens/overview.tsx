@@ -340,7 +340,7 @@ function NeedsReview() {
               {item.action.label}
             </Button>
           ) : (
-            <ButtonLink href="/add" className="max-sm:basis-full">
+            <ButtonLink href={item.action.href ?? "/add"} className="max-sm:basis-full">
               {item.action.label}
             </ButtonLink>
           )}
