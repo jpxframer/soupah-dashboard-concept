@@ -109,13 +109,26 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => cancelAnimationFrame(frame);
   }, []);
 
+  // The top bar stays at the top at 900px and below. Its height goes into
+  // --top-bar, so links to a card and keyboard focus stop below it.
+  const topBarRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const bar = topBarRef.current;
+    if (!bar || typeof ResizeObserver === "undefined") return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => root.style.setProperty("--top-bar", `${bar.offsetHeight}px`));
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, []);
+
   const announcement = useAnnouncement();
 
   return (
     <ToastProvider>
     <ChooseValueProvider>
     <div className="flex min-h-dvh flex-col md:h-dvh md:flex-row md:overflow-hidden">
-      <div inert={menuOpen} className="flex items-center gap-2 px-3 pt-3 md:hidden">
+      {/* At 900px and below the top bar stays still and the page scrolls under it. */}
+      <div ref={topBarRef} inert={menuOpen} className="sticky top-0 z-[6] flex items-center gap-2 bg-page p-3 md:hidden">
         <FamilyMenu variant="top" />
         <span className="flex-1 max-sm:hidden" />
         <Link href={FIND_HREF} onClick={askToFind} aria-label="Find a holding" className={squareButton}>
@@ -139,7 +152,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main
         inert={menuOpen}
         id="top"
-        className="m-3 flex min-w-0 flex-none flex-col rounded-3xl bg-surface shadow-[0_0_0_1px_var(--color-line)] md:ml-0 md:min-h-0 md:flex-1 md:overflow-hidden"
+        className="m-3 flex min-w-0 max-md:mt-0 flex-none flex-col rounded-3xl bg-surface shadow-[0_0_0_1px_var(--color-line)] md:ml-0 md:min-h-0 md:flex-1 md:overflow-hidden"
       >
         {children}
       </main>
