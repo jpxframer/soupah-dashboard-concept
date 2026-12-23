@@ -67,3 +67,12 @@ export function longDate(iso: string): string {
   const { y, month, d } = parts(iso);
   return `${d} ${month} ${y}`;
 }
+
+/** The word for each status. Colour never works alone. */
+export const statusWords = {
+  verified: "Verified",
+  estimated: "Estimated",
+  disputed: "Disputed",
+  outdated: "Out of date",
+  none: "No value",
+} as const;

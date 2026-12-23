@@ -45,7 +45,7 @@ export function Page({ title, subtitle, back, actions, children }: Props) {
               {back.label}
             </Link>
           )}
-          <h1 className={`text-lg leading-[1.35] font-medium tracking-[-0.02em] ${back ? "mt-0.5" : ""}`}>{title}</h1>
+          <h1 tabIndex={-1} className={`text-lg leading-[1.35] font-medium tracking-[-0.02em] ${back ? "mt-0.5" : ""}`}>{title}</h1>
           {subtitle && <p className="text-muted">{subtitle}</p>}
         </div>
         {actions}

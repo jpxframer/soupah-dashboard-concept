@@ -17,17 +17,21 @@ const H = 180;
  * Net worth by month. Hover, tap or focus a month to read it in the title row.
  * Tab reaches the chart once; the arrow keys, Home and End move between months.
  */
-export function NetWorthChart({ points }: { points: MonthPoint[] }) {
+/**
+ * `drawn` is what the line, dot and readout show while net worth counts to a
+ * new value; screen readers always get `points`, the final values.
+ */
+export function NetWorthChart({ points, drawn = points }: { points: MonthPoint[]; drawn?: MonthPoint[] }) {
   const last = points.length - 1;
   const [active, setActive] = useState<number | null>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const shown = active ?? last;
 
-  const { min, max, ticks } = chartScale(points.map((p) => p.value));
+  const { min, max, ticks } = chartScale([...points, ...drawn].map((p) => p.value));
   const x = (i: number) => (i / last) * W;
   const y = (v: number) => ((max - v) / (max - min)) * H;
   const left = (i: number) => (i / last) * 100;
-  const line = points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p.value).toFixed(1)}`).join("");
+  const line = drawn.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p.value).toFixed(1)}`).join("");
 
   const move = (i: number) => {
     const next = Math.max(0, Math.min(last, i));
@@ -42,7 +46,7 @@ export function NetWorthChart({ points }: { points: MonthPoint[] }) {
     move(to);
   };
 
-  const p = points[shown];
+  const p = drawn[shown];
 
   return (
     <>

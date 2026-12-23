@@ -5,6 +5,8 @@
 
 import {
   AS_OF,
+  changeDocuments,
+  shortNames,
   harbourValues,
   latestStatements,
   holdings as baseHoldings,
@@ -21,7 +23,7 @@ import {
   type Owner,
   type Status,
 } from "../data/marlowe";
-import { longDate, money } from "./format";
+import { longDate, money, shortDate, statusWords } from "./format";
 
 /** "open" means Harbour House is still disputed, whether or not someone chose to leave it so. */
 export type HarbourChoice = "open" | "appraisal" | "lender";
@@ -30,6 +32,18 @@ export type StatementChoice = "none" | "added";
 export interface StoryState {
   harbour: HarbourChoice;
   statement: StatementChoice;
+  /** Why Harbour House's value was chosen. Plain text, kept for the session only. */
+  reason?: string;
+}
+
+/** The longest reason the panel accepts. */
+export const REASON_LIMIT = 140;
+
+/** A reason as stored: trimmed, at most REASON_LIMIT characters, or nothing. */
+export function cleanReason(text: unknown): string | undefined {
+  if (typeof text !== "string") return undefined;
+  const clean = text.trim().slice(0, REASON_LIMIT);
+  return clean || undefined;
 }
 
 export const startState: StoryState = { harbour: "open", statement: "none" };
@@ -291,6 +305,165 @@ export function reviewText(state: StoryState): ReviewText[] {
   });
 }
 
+// Choose a value
+
+function harbourIn(state: StoryState) {
+  return holdingsFor(state).find((h) => h.id === "harbour")!;
+}
+
+/** The loan against Harbour House as a share of the value in use. */
+export function harbourLoanShare(state: StoryState): number {
+  return percentOf(harbourValues.loan, harbourIn(state).value ?? 0);
+}
+
+/** "Two documents are £0.80m apart". */
+export function harbourGapSentence(): string {
+  return `Two documents are ${money(harbourValues.appraisal.value - harbourValues.lender.value)} apart`;
+}
+
+export interface HarbourOption {
+  choice: HarbourChoice;
+  title: string;
+  value: number | null;
+  detail: string;
+  /** The line from the document, shown when the option is picked. */
+  document?: { source: string; page: number; label: string; amount: number };
+}
+
+/** The three options in the panel. */
+export function harbourOptions(state: StoryState): HarbourOption[] {
+  const { appraisal, lender } = harbourValues;
+  const appraisalInUse = state.harbour !== "lender";
+  return [
+    {
+      choice: "appraisal",
+      title: "Appraisal",
+      value: appraisal.value,
+      detail: `${appraisalInUse ? "In use now. " : ""}${shortDate(appraisal.dated)}, ${appraisal.note}`,
+      document: { source: appraisal.source, page: appraisal.page, label: "Market value", amount: appraisal.value },
+    },
+    {
+      choice: "lender",
+      title: "Lender valuation",
+      value: lender.value,
+      detail: `Newest. ${shortDate(lender.dated)}, ${lender.note}`,
+      document: { source: lender.source, page: lender.page, label: "Market value", amount: lender.value },
+    },
+    {
+      choice: "open",
+      title: "Leave it disputed",
+      value: null,
+      detail: "Keep the appraisal and ask again later",
+    },
+  ];
+}
+
+/** The save button: "Use £7.40m", "Use £8.20m" or "Leave as disputed". */
+export function harbourButton(choice: HarbourChoice): string {
+  if (choice === "open") return "Leave as disputed";
+  return `Use ${money(harbourValues[choice].value)}`;
+}
+
+/** The message after saving. */
+export function harbourMessage(choice: HarbourChoice): string {
+  if (choice === "open") return "Harbour House is still disputed";
+  return `Harbour House is now ${money(harbourValues[choice].value)}`;
+}
+
+/** "What changes" in the panel: each row before and after the choice. */
+export function harbourEffects(state: StoryState, choice: HarbourChoice) {
+  const next: StoryState = { ...state, harbour: choice };
+  const [a, b] = [summarise(state), summarise(next)];
+  const [ha, hb] = [harbourIn(state), harbourIn(next)];
+  return [
+    { label: "Harbour House", before: money(ha.value), after: money(hb.value) },
+    { label: "Net worth", before: money(a.netWorth), after: money(b.netWorth) },
+    { label: "Loan against the house", before: `${harbourLoanShare(state)}%`, after: `${harbourLoanShare(next)}%` },
+    { label: "Proven by documents", before: `${a.proven.percent}%`, after: `${b.proven.percent}%` },
+    { label: "Status", before: statusWords[ha.status], after: statusWords[hb.status] },
+  ];
+}
+
+// What changed
+
+/** "Three holdings moved net worth". */
+export function movedHeadline(state: StoryState): string {
+  const n = summarise(state).changes.steps.length;
+  const word = numberWord(n);
+  return `${word[0].toUpperCase()}${word.slice(1)} ${n === 1 ? "holding" : "holdings"} moved net worth`;
+}
+
+/** The steps from October to now, each with the running total before and after. */
+export function waterfall(state: StoryState) {
+  let running = octoberNetWorth;
+  const steps = summarise(state).changes.steps.map((s) => {
+    const from = running;
+    running += s.change;
+    return { ...s, short: shortNames[s.id] ?? s.name, from, to: running };
+  });
+  return { start: octoberNetWorth, steps, end: running };
+}
+
+export interface ChangeDocument {
+  id: HoldingId;
+  name: string;
+  change: number;
+  source: string;
+  lines: { label: string; amount: number }[];
+  result: { label: string; amount: number };
+  footer: string;
+  /** The reason given when the value was chosen, as typed. */
+  note?: string;
+}
+
+/** The document behind each step, in the same order as the steps. */
+export function changeDocumentsFor(state: StoryState): ChangeDocument[] {
+  return summarise(state).changes.steps.map((step) => {
+    const base = { id: step.id, name: step.name, change: step.change };
+    if (step.id === "shares" || step.id === "cash") {
+      const d = changeDocuments[step.id];
+      const lines = d.lines.map((l) => ({ ...l }));
+      return {
+        ...base,
+        source: `${d.document}, page ${d.page}`,
+        lines,
+        result: { label: d.closingLabel, amount: lines.reduce((t, l) => t + l.amount, 0) },
+        footer: `Added by ${d.added.by}, ${d.added.on}`,
+      };
+    }
+    if (step.id === "harbour") {
+      const { appraisal, lender, chosen } = harbourValues;
+      return {
+        ...base,
+        source: `${lender.source}, page ${lender.page}`,
+        lines: [
+          { label: `Appraisal, ${shortDate(appraisal.dated).slice(0, -5)}`, amount: appraisal.value },
+          { label: `Lender, ${shortDate(lender.dated).slice(0, -5)}`, amount: lender.value },
+          { label: "Difference", amount: lender.value - appraisal.value },
+        ],
+        result: { label: "Value in use", amount: lender.value },
+        footer: `Chosen by ${chosen.by}, ${chosen.on}`,
+        note: state.reason,
+      };
+    }
+    // Private funds, from the new statement
+    const s = newStatement;
+    const distributions = s.distributionsOptions[0];
+    return {
+      ...base,
+      source: `${s.source}, page ${s.page}`,
+      lines: [
+        { label: "Opening value", amount: s.opening },
+        { label: "Money added", amount: s.contributions },
+        { label: "Money returned", amount: -distributions },
+        { label: "Gain", amount: s.gain },
+      ],
+      result: { label: "Closing value", amount: checkStatement(distributions).computed },
+      footer: `Added by ${s.added.by}, ${s.added.on}`,
+    };
+  });
+}
+
 /** Bottom and top of the net worth chart: whole £5m steps around the data. */
 export function chartScale(values: number[], step = 5_000) {
   const min = Math.floor(Math.min(...values) / step) * step;
@@ -330,7 +503,10 @@ export function readState(storage: StorageLike | undefined = defaultStorage()): 
     const raw = storage?.getItem(STORAGE_KEY);
     if (!raw) return startState;
     const parsed: unknown = JSON.parse(raw);
-    return isState(parsed) ? { harbour: parsed.harbour, statement: parsed.statement } : startState;
+    if (!isState(parsed)) return startState;
+    const state: StoryState = { harbour: parsed.harbour, statement: parsed.statement };
+    const reason = cleanReason((parsed as { reason?: unknown }).reason);
+    return reason ? { ...state, reason } : state;
   } catch {
     return startState;
   }
@@ -350,4 +526,20 @@ export function clearState(storage: StorageLike | undefined = defaultStorage()) 
   } catch {
     // Nothing to clear.
   }
+}
+
+/** "Did not move": counted rows with no change since October, biggest first. */
+export function unmovedRows(state: StoryState): LiveHolding[] {
+  return overviewRows(state)
+    .filter((h) => (h.change ?? 0) === 0)
+    .sort((a, b) => (b.value ?? 0) - (a.value ?? 0));
+}
+
+/** The second line of a message: how net worth moved, or else what changed. */
+export function changeLine(before: StoryState, after: StoryState): string {
+  const [a, b] = [summarise(before).netWorth, summarise(after).netWorth];
+  if (a !== b) return `Net worth went from ${money(a)} to ${money(b)}`;
+  const [ha, hb] = [harbourIn(before), harbourIn(after)];
+  if (ha.status !== hb.status) return `Status is now ${statusWords[hb.status]}`;
+  return `Net worth stays at ${money(b)}`;
 }

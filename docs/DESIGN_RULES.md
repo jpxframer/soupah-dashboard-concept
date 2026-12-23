@@ -40,6 +40,8 @@ The design files use a few greys that are not in these tables. Don't add them. U
 
 The loading shimmer is allowed. It is the only gradient besides the secondary button.
 
+In Choose a value, the stretch between the two dots is #B3382C at 40% opacity.
+
 In "How much is proven", a status with nothing in it keeps its row but shows "None" in muted text, with no percentage, and is left out of the coloured bar. Never show £0.00m or 0%.
 
 ## Type
@@ -78,6 +80,10 @@ Exact shadows are in the `.btn`, `.pri` and `.sec` rules of any design file.
 ## Icons
 
 Vuesax only, 18px. Linear by default, Bold for the active menu item and for ticks. The family card uses the Vuesax down arrow at 16px in #707070, not the up and down arrow in the design files.
+
+## Motion
+
+Short and calm, and off for people who ask for reduced motion. Panels slide in over 200ms, messages fade in over 160ms. When a saved choice changes net worth on the Overview, the figures count to the new value over about 700ms, after the content has scrolled to the top.
 
 ## Words
 
