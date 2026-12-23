@@ -1,0 +1,34 @@
+# design reference, never goes on GitHub
+soupah-designs/
+START-HERE.md
+
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+next-env.d.ts
+
+# env and secrets
+.env*
+!.env.example
+
+# tests
+test-results/
+playwright-report/
+coverage/
+
+# working notes and tool settings, kept on this computer only
+CLAUDE.md
+AGENTS.md
+.claude/
+docs/BUILD_PLAN.md
+
+# misc
+/build
+*.pem
+.DS_Store
+*.log
+*.tsbuildinfo
+.vercel/

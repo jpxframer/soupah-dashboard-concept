@@ -1,0 +1,67 @@
+# Design rules
+
+Simple, neat and full of real data. Neutral greys, one green, plain words. No tinted backgrounds and no gradients behind content.
+
+## Colours
+
+| Name | Hex | Use |
+|---|---|---|
+| Brand | #0B3C2B | Main button, chart line, bars, selected outline |
+| Brand hover | #14503A | Main button on hover |
+| Brand soft | #DDEFE4 | Highlighted line in a document |
+| Page | #FAFAFA | Behind everything, drop area |
+| Surface | #FFFFFF | Main panel, cards |
+| Fill | #F3F3F3 | Search, counts, bar tracks |
+| Fill soft | #F7F7F7 | Document blocks, group rows |
+| Line | #ECECEC | Borders and dividers |
+| Text | #121212 | Main text |
+| Text strong | #282828 | Buttons, menu items |
+| Text muted | #707070 | Secondary text |
+| Up | #0B6E3D | Increases, ticks |
+
+| Status | Text | Background | Square |
+|---|---|---|---|
+| Verified | #0B6E3D | #E6F4EC | #0B3C2B |
+| Estimated | #555555 | #F3F3F3 | #BDBDBD |
+| Disputed | #A93226 | #FBEAE7 | #B3382C |
+| Out of date | #855600 | #FBF1DC | #E0A93B |
+
+Colour never works alone. Every status also has its word.
+
+## Type
+
+- Sora Light 300 for big figures only: 32px, line height 1.15, spacing −4.5%. 24px on phone.
+- Geist for everything else, tabular numbers on.
+- Page title 18 Medium. Card title 16 Semibold. Body 14 Regular. Body strong 14 Medium. Small 13 Regular. Count 12 Medium. Letter spacing about −1%, titles and buttons −2%.
+
+## Shape and spacing
+
+- Main panel: 24px radius, 12px from the window edge, 1px line.
+- Cards: 16px radius, 20px padding (16 on phone), 1px line, no shadow. 12px between cards, 16px between rows.
+- Panel header: 18px by 28px. Panel body: 24px by 28px.
+- Table rows: 13px above and below, 1px line between.
+- Status pill: 4px by 10px, fully round, 13 Medium.
+
+## Buttons
+
+10px radius, 14 Medium, 36px high on desktop and 44px on tablet and phone.
+- Main: brand green, white text, soft inner highlight and a small shadow. One per view.
+- Secondary: white to #F7F7F7, 1px line, 1px shadow.
+- Off: #F3F3F3 with #707070 text.
+
+Exact shadows are in the `.btn`, `.pri` and `.sec` rules of any design file.
+
+## Layout
+
+- Sidebar 264px on desktop: family card, search, menu, Needs review, user at the bottom. The active item is a white card with a bold icon.
+- 1180px and below: four stat cards become two by two, side by side cards stack.
+- 900px and below: the sidebar becomes a top bar with the family card, search and menu. Source and date move under the holding name.
+- 560px and below: one column, full width buttons, status under each holding, Needs review above Holdings, side panels go full screen.
+
+## Icons
+
+Vuesax only, 18px. Linear by default, Bold for the active menu item and for ticks.
+
+## Words
+
+Plain English, short, no jargon and no dashes. "Time to cash", not liquidity. "Out of date", not stale.

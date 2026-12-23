@@ -1,0 +1,81 @@
+# Flow
+
+## The story
+
+A family sees its net worth. One house has two values. Someone settles it and the total moves. A new statement arrives, one figure is hard to read, the app asks, and the total moves again.
+
+## Screens
+
+| Route | Design files | What it is |
+|---|---|---|
+| `/` | overview, value-updated | Overview |
+| `/` with a panel | choose-a-value | Choose a value. Panel from the right on desktop and tablet, full screen on phone |
+| `/changes` | what-changed | What moved net worth since October |
+| `/add` | add-a-statement | Add a statement |
+| `/add/check` | check-the-figures | Check the figures |
+| `/review` | review-list | Review list |
+| `/holdings` | holdings, statement-added | Holdings |
+| `/?view=empty` | empty | Overview with no data |
+| `/?view=loading` | loading | Overview while loading |
+
+`overview-phone-menu` is the menu on phone and tablet.
+
+## What each control does
+
+**Everywhere**
+- Family card (Soupah, Marlowe family): opens a small menu with Restart demo, See the empty state, See the loading state.
+- Ask or search: label it "Find a holding". Goes to Holdings with the search field focused. ⌘K and Ctrl K do the same.
+- Overview, Holdings: their pages. Statements: `/add`.
+- Time to cash, Loans, Who owns what: go to the Overview and scroll to that card.
+- Needs review heading: `/review`. Each item under it: `/review`, scrolled to that item.
+- Settings: cut.
+
+**Overview**
+- "+£1.00m since October": `/changes`.
+- Chart: hover, tap or focus a month to read its value.
+- Add statement: `/add`. View all: `/holdings`. "3 things": `/review`.
+- Choose a value: opens the panel.
+- Add a valuation, Add a value: `/add`.
+- Date button: show it as plain text, not a button.
+
+**Choose a value**
+- Three options: Appraisal £8.20m, Lender valuation £7.40m, Leave it disputed. "What changes" updates as you pick.
+- The button reads "Use £7.40m", "Use £8.20m" or "Leave as disputed".
+- After saving, close the panel and show a message with Undo. Harbour House leaves the review list unless it was left disputed.
+- Close with the X, Cancel, Escape or a click outside. Return focus to the button that opened it.
+- The reason box is optional and is not stored anywhere.
+
+**What changed**
+- One bar per holding that moved, built from the state. The headline counts them.
+- "Since October" is plain text. The Open buttons on the document cards are cut.
+
+**Add a statement**
+- Use the sample statement: starts the reading steps. Reading takes about 3 seconds and can be cancelled.
+- Dropping or choosing a real file is cut, so the demo never touches anyone's documents. Keep the drop area look with one button.
+- Check the figures: `/add/check`.
+- Once the statement is added, Private funds leaves Expected next and joins Added recently.
+
+**Check the figures**
+- Choosing a row highlights the same line on the page, and the other way round.
+- £800,000: "Does not add up", a £100,000 gap, and Add stays off.
+- £900,000: "All checked", and Add turns on.
+- "What this will change" comes from the current state, not fixed numbers.
+- Add to holdings: goes to `/holdings` with the message "Private funds is now £32.10m" and Undo. The row shows "was £31.50m".
+- If the statement was already added, `/add/check` says so and links to Holdings.
+
+**Review list**
+- Choose a value opens the same panel. Add a valuation and Add a value go to `/add`.
+- When only two items are left, the text and totals follow.
+
+**Holdings**
+- Status filters, search and Kind or Owner grouping all work together. The bar, total and table follow.
+- No match shows "No holding matches" with Clear.
+- Download saves the visible rows as a CSV file.
+- Add a holding: cut.
+
+**Empty**
+- Use the sample statement: goes to `/add`. Enter a figure by hand: cut.
+
+**Loading**
+- Titles and buttons stay. Only figures become grey shapes. Sidebar counts stay hidden.
+- Show it on its own view only. Don't add a fake delay to normal pages.
