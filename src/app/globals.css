@@ -55,6 +55,12 @@
 @layer base {
   html {
     background: var(--color-page);
+
+    /* At 900px and below the top bar stays at the top. Links to a card and
+       keyboard focus stop below it, not behind it. AppShell measures it. */
+    @media (width < 901px) {
+      scroll-padding-top: var(--top-bar, 80px);
+    }
   }
 
   body {
