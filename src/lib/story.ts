@@ -641,3 +641,10 @@ export function statementMessage(state: StoryState): string {
   const h = holdingsFor({ ...state, statement: "added" }).find((x) => x.id === newStatement.holding)!;
   return `${h.name} is now ${money(h.value)}`;
 }
+
+/** Under Harbour House in "Did not move": who kept the appraisal and why, once a reason was given. */
+export function keptAppraisalNote(state: StoryState) {
+  if (state.harbour !== "appraisal" || !state.reason) return null;
+  const { chosen } = harbourValues;
+  return { footer: `Chosen by ${chosen.by}, ${chosen.on}`, note: state.reason };
+}

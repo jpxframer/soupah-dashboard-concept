@@ -15,11 +15,13 @@ interface Props {
   back?: { href: string; label: string };
   /** Buttons on the right of the header. */
   actions?: ReactNode;
+  /** Buttons in a bar fixed to the bottom, at 560px and below only. */
+  phoneBar?: ReactNode;
   children?: ReactNode;
 }
 
 /** One page inside the main panel: header, scrolling body, and the footer line. */
-export function Page({ title, subtitle, back, actions, children }: Props) {
+export function Page({ title, subtitle, back, actions, phoneBar, children }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => registerScroller(ref.current!), []);
@@ -54,13 +56,21 @@ export function Page({ title, subtitle, back, actions, children }: Props) {
         ref={ref}
         className="relative flex flex-1 flex-col md:min-h-0 md:overflow-y-auto md:[scrollbar-color:var(--color-estimated-sq)_transparent] md:[scrollbar-gutter:stable] md:[scrollbar-width:thin]"
       >
-        <div className="flex flex-1 flex-col gap-3 px-3 pt-4 pb-5 sm:gap-4 sm:px-7 sm:pt-6 sm:pb-7">
+        <div
+          className={`flex flex-1 flex-col gap-3 px-3 pt-4 pb-5 sm:gap-4 sm:px-7 sm:pt-6 sm:pb-7 ${phoneBar ? "max-sm:pb-[calc(96px+env(safe-area-inset-bottom))]" : ""}`}
+        >
           {children}
           <p className="mt-auto text-[13px] text-muted max-sm:order-2">
             Independent concept by Promise James. The family and all figures are invented.
           </p>
         </div>
       </div>
+      {phoneBar && (
+        // Below the phone menu (z-10), above the page. Clear of a home bar.
+        <div className="fixed inset-x-0 bottom-0 z-[5] border-t border-line bg-surface px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] sm:hidden">
+          {phoneBar}
+        </div>
+      )}
     </>
   );
 }

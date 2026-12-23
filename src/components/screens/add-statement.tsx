@@ -10,7 +10,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Pill } from "@/components/ui/pill";
 import { shortDate } from "@/lib/format";
-import { ArrowRightIcon, ClockIcon, DocumentTextIcon, DocumentUploadIcon, TickCircleBoldIcon } from "@/lib/icons";
+import { ArrowRightIcon, ClockIcon, DocumentTextIcon, DocumentUploadIcon, TickCircleBoldIcon, Warning2BoldIcon } from "@/lib/icons";
 import { expectedFor, recentFor, statementMessage } from "@/lib/story";
 import { useStory } from "@/lib/use-story";
 
@@ -190,14 +190,17 @@ function Reading({ progress, reading, onCancel }: { progress: number; reading: b
       <ul className="mt-2.5">
         {steps.map((s, i) => (
           <li key={s.text} className="flex items-center gap-2.5 py-[9px]">
-            {done[i] ? (
+            {/* The last step finishes with a figure still to confirm: amber, not a tick. */}
+            {i === 2 && done[i] ? (
+              <Warning2BoldIcon className="flex-none text-outdated-sq" />
+            ) : done[i] ? (
               <TickCircleBoldIcon className="flex-none text-up" />
             ) : (
               <ClockIcon className="flex-none text-muted" />
             )}
             <span className={`flex-1 ${done[i] ? "" : "text-muted"}`}>
               {s.text}
-              <span className="sr-only">{done[i] ? ", done" : i === current ? ", in progress" : ", next"}</span>
+              <span className="sr-only">{i === 2 && done[i] ? ", one figure to confirm" : done[i] ? ", done" : i === current ? ", in progress" : ", next"}</span>
             </span>
             <span className="text-right text-muted">{done[i] || i === current ? s.detail : "Next"}</span>
           </li>

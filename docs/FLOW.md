@@ -29,6 +29,7 @@ A family sees its net worth. One house has two values. Someone settles it and th
 - Time to cash, Loans, Who owns what: go to the Overview and scroll to that card.
 - Needs review heading: `/review`. Each item under it: `/review`, scrolled to that item.
 - Settings: cut.
+- Messages with Undo close when you go to another page, and by themselves after 8 seconds. The timer pauses only while a mouse is over the message or keyboard focus is inside it. A message that arrives with a page change, like Private funds on Holdings, gets its own 8 seconds there.
 
 **Overview**
 - "+£1.00m since October": `/changes`.
@@ -50,6 +51,7 @@ A family sees its net worth. One house has two values. Someone settles it and th
 **What changed**
 - One bar per holding that moved, built from the state. The headline counts them.
 - "Since October" is plain text. The Open buttons on the document cards are cut.
+- A reason given with a choice shows under "Chosen by Ruth, 3 Dec": on the Harbour House document card with the lender value, or under Harbour House in "Did not move" when the appraisal was kept.
 
 **Add a statement**
 - Use the sample statement: starts the reading steps. Reading takes about 3 seconds and can be cancelled.
@@ -58,13 +60,15 @@ A family sees its net worth. One house has two values. Someone settles it and th
 - Once added, the drop area says so and links to Holdings.
 - Check the figures: `/add/check`.
 - Once the statement is added, Private funds leaves Expected next and joins Added recently.
+- When reading ends, "Checking that they add up" shows the amber mark with "1 to confirm", not a green tick, because one figure still needs confirming.
 
 **Check the figures**
 - Choosing a row highlights the same line on the page, and the other way round.
-- £800,000: "Does not add up", a £100,000 gap, and Add stays off.
+- £800,000: "Does not add up", a £100,000 gap, and Add stays off. Money returned and its line on the page turn red (#FBEAE7). They turn green only once the total adds up.
 - £900,000: "All checked", and Add turns on.
 - The two answers stay on screen, so the answer can be changed.
 - Choosing a row or a line works by mouse, touch and keyboard.
+- On phone, Cancel and Add to holdings sit in a bar fixed to the bottom, clear of a home bar, instead of at the top.
 - "What this will change" comes from the current state, not fixed numbers.
 - Add to holdings: goes to `/holdings` with the message "Private funds is now £32.10m", the net worth line under it, and Undo. The row shows "was £31.50m".
 - If the statement was already added, `/add/check` says so and links to Holdings. If the sample statement has not been opened yet, it says so and offers "Use the sample statement".

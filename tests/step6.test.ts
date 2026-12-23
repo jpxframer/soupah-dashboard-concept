@@ -73,3 +73,15 @@ describe("Check the figures", () => {
     expect(statementMessage(none)).toBe("Private funds is now £32.10m");
   });
 });
+
+describe("Keeping the appraisal with a reason", () => {
+  it("shows who chose it and why, only for the appraisal with a reason", async () => {
+    const { keptAppraisalNote } = await import("../src/lib/story");
+    expect(keptAppraisalNote({ harbour: "appraisal", statement: "none", reason: "Visited in March" })).toEqual({
+      footer: "Chosen by Ruth, 3 Dec",
+      note: "Visited in March",
+    });
+    expect(keptAppraisalNote({ harbour: "appraisal", statement: "none" })).toBeNull();
+    expect(keptAppraisalNote({ harbour: "lender", statement: "none", reason: "x" })).toBeNull();
+  });
+});

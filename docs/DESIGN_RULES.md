@@ -72,6 +72,8 @@ Exact shadows are in the `.btn`, `.pri` and `.sec` rules of any design file.
 - Sidebar 264px on desktop: family card, search, menu, Needs review, user at the bottom. The active item is a white card with a bold icon.
 - The family card opens a small menu: white, 14px radius, 6px padding, the toast shadow with a #ECECEC line, rows 38px high (44px on tablet and phone) that turn #F3F3F3 on hover.
 - Above 900px the page header stays still. The white panel fills the window height with its 24px radius and the 12px gap around it, and only the area under the header line scrolls, inside the panel. The header keeps its solid white background and line, with no blur, shadow or tint. The scrollbar is thin, #BDBDBD on a clear track, and its space is always kept so nothing shifts sideways. The sidebar stays still and only scrolls itself if the window is too short for it. Links to a card land with the card's title fully visible below the header. A new page starts at the top, and Back returns to where you were. At 900px and below the whole page scrolls as normal.
+- Messages: 480px wide above 900px, so "Net worth went from £137.00m to £136.20m" fits on one line. Above 900px they sit 12px under the page header line, so they never cover the header buttons. At 900px and below they sit at the bottom, clear of a home bar.
+- On phone, a page's pair of buttons can move to a white bar fixed to the bottom, with a #ECECEC line above it, and the content gets room so nothing hides behind it.
 - The search shortcut reads "⌘K" on a Mac and "Ctrl K" everywhere else.
 - 1180px and below: four stat cards become two by two, side by side cards stack.
 - 900px and below: the sidebar becomes a top bar with the family card, search and menu. Source and date move under the holding name.

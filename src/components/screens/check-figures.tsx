@@ -61,6 +61,13 @@ export function CheckFigures() {
   }
 
   const check = checkMessage(distributions);
+  // The faint line is amber until confirmed, red while the total does not add
+  // up, and only green, like any picked line, once it adds up.
+  const tone = (id: LineId) => {
+    if (id === "distributions" && distributions === null) return "bg-outdated-bg";
+    if (id === "distributions" && check.kind === "gap") return "bg-disputed-bg";
+    return selected === id ? "bg-brand-soft" : "hover:bg-fill-soft";
+  };
   const pick = (id: LineId) => setSelected((s) => (s === id ? null : id));
   const choose = (amount: number) => {
     setDistributions(amount);
@@ -72,7 +79,7 @@ export function CheckFigures() {
     const detail = changeLine(state, after);
     setStatement("added");
     router.push("/holdings");
-    toast({ text, detail, onUndo: () => setStatement("none"), focus: true });
+    toast({ text, detail, onUndo: () => setStatement("none"), focus: true, path: "/holdings" });
   };
 
   return (
@@ -98,7 +105,7 @@ export function CheckFigures() {
             <div className="w-full max-w-[520px] rounded bg-surface px-9 py-10 shadow-[0_0_0_1px_var(--color-line),0_10px_24px_rgba(0,0,0,.06)] max-sm:px-5 max-sm:py-[26px]">
               <p className="text-base font-medium">{newStatement.manager}</p>
               <p className="mt-0.5 text-muted">{newStatement.title}</p>
-              <PageLine id="header" selected={selected} onPick={pick} className="mt-[18px] mb-[22px] rounded-b-none border-b border-ink pt-2! pb-3.5!">
+              <PageLine id="header" selected={selected} tone={tone("header")} onPick={pick} className="mt-[18px] mb-[22px] rounded-b-none border-b border-ink pt-2! pb-3.5!">
                 <span>{owner}</span>
                 <span>{longDate(newStatement.dated)}</span>
               </PageLine>
@@ -108,7 +115,7 @@ export function CheckFigures() {
                   id={line.id}
                   selected={selected}
                   onPick={pick}
-                  unsure={line.faint && distributions === null}
+                  tone={tone(line.id)}
                   className={line.strong ? "font-semibold" : ""}
                   label={line.faint ? `${line.label}, faint and hard to read` : undefined}
                 >
@@ -139,7 +146,7 @@ export function CheckFigures() {
                   aria-pressed={selected === row.id}
                   onClick={() => pick(row.id)}
                   className={`-mx-2.5 flex min-h-[42px] w-[calc(100%+20px)] items-center gap-3 rounded-lg px-2.5 text-left max-md:min-h-11 ${
-                    selected === row.id ? "bg-brand-soft" : row.unsure ? "bg-outdated-bg" : "hover:bg-fill-soft"
+                    tone(row.id)
                   }`}
                 >
                   <span className="flex-1 text-muted">{row.label}</span>
@@ -206,8 +213,9 @@ export function CheckFigures() {
 }
 
 function Shell({ actions, children }: { actions?: React.ReactNode; children: React.ReactNode }) {
+  // On phone the two buttons sit in a bar fixed to the bottom instead of the header.
   return (
-    <Page title="Check the figures" back={{ href: "/add", label: "Add a statement" }} actions={actions}>
+    <Page title="Check the figures" back={{ href: "/add", label: "Add a statement" }} actions={actions && <div className="max-sm:hidden">{actions}</div>} phoneBar={actions}>
       {children}
     </Page>
   );
@@ -229,7 +237,7 @@ function PageLine({
   id,
   selected,
   onPick,
-  unsure = false,
+  tone,
   label,
   className = "",
   children,
@@ -237,7 +245,7 @@ function PageLine({
   id: LineId;
   selected: LineId | null;
   onPick: (id: LineId) => void;
-  unsure?: boolean;
+  tone: string;
   label?: string;
   className?: string;
   children: React.ReactNode;
@@ -250,7 +258,7 @@ function PageLine({
       aria-label={label}
       onClick={() => onPick(id)}
       className={`-mx-2.5 flex w-[calc(100%+20px)] justify-between gap-3 rounded-[7px] px-2.5 py-[11px] text-left ${
-        on ? "bg-brand-soft" : unsure ? "bg-outdated-bg" : "hover:bg-fill-soft"
+        tone
       } ${className}`}
     >
       {children}
