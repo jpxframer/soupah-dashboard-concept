@@ -40,6 +40,8 @@ The design files use a few greys that are not in these tables. Don't add them. U
 
 The loading shimmer is allowed. It is the only gradient besides the secondary button.
 
+In "How much is proven", a status with nothing in it keeps its row but shows "None" in muted text, with no percentage, and is left out of the coloured bar. Never show £0.00m or 0%.
+
 ## Type
 
 - Sora Light 300 for big figures only: 32px, line height 1.15, spacing −4.5%. 24px on phone.
