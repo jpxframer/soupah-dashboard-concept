@@ -214,6 +214,8 @@ export const newStatement = {
   distributionsOptions: [900, 800] as const,
   gain: 1_200,
   closing: 32_100,
+  /** How it shows in Latest statements once added. */
+  latest: { name: "Capital account", holding: "Private funds", added: "3 Dec" },
 };
 
 /** Loans, thousands of pounds. */
@@ -302,4 +304,22 @@ export const settledRecently = [
   { holding: "Family company", what: "A wrong date was corrected", by: "Ruth", on: "24 Nov" },
 ] as const;
 
-export const family = { name: "Marlowe family", user: "Ruth Marlowe", role: "Editor" };
+/** Rows on the Overview, in this order. "otherProperties" is the grouped row. */
+export const overviewOrder = ["cash", "shares", "privateFunds", "company", "otherProperties", "harbour", "art"] as const;
+
+/** Labels for the Time to cash card. */
+export const timeToCashLabels = [
+  { key: "sameDay", label: "Same day", detail: "Cash" },
+  { key: "withinMonth", label: "Within a month", detail: "Listed shares and bonds" },
+  { key: "withinYear", label: "Within a year", detail: "Part of private funds" },
+  { key: "longer", label: "Longer", detail: "Property, company, funds, art" },
+] as const;
+
+/** Owners on the Who owns what card, in this order. */
+export const ownerLabels = [
+  { owner: "Marlowe Family Trust", detail: "Shares, bonds and private funds" },
+  { owner: "Marlowe Holdings", detail: "Family company, three properties" },
+  { owner: "Family members", detail: "Cash, Harbour House and art" },
+] as const satisfies readonly { owner: Owner; detail: string }[];
+
+export const family ={ name: "Marlowe family", user: "Ruth Marlowe", role: "Editor" };
