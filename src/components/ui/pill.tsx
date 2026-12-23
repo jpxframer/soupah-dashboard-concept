@@ -11,11 +11,11 @@ const colours: Record<Status, string> = {
   none: "bg-estimated-bg text-estimated",
 };
 
-/** Status pill. Colour never works alone: the word is always there. */
-export function Pill({ status }: { status: Status }) {
+/** A status pill. Colour never works alone: a word is always there. `label` replaces the status word, for example "Due now". */
+export function Pill({ status, label }: { status: Status; label?: string }) {
   return (
     <span className={`inline-block rounded-full px-2.5 py-1 text-[13px] leading-[1.3] font-medium whitespace-nowrap ${colours[status]}`}>
-      {statusLabel[status]}
+      {label ?? statusLabel[status]}
     </span>
   );
 }

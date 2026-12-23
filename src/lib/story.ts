@@ -6,6 +6,9 @@
 import {
   AS_OF,
   changeDocuments,
+  expectedStatements,
+  recentStatements,
+  sampleFile,
   shortNames,
   harbourValues,
   latestStatements,
@@ -23,7 +26,7 @@ import {
   type Owner,
   type Status,
 } from "../data/marlowe";
-import { longDate, money, shortDate, statusWords } from "./format";
+import { longDate, money, pounds, shortDate, statusWords } from "./format";
 
 /** "open" means Harbour House is still disputed, whether or not someone chose to leave it so. */
 export type HarbourChoice = "open" | "appraisal" | "lender";
@@ -34,6 +37,8 @@ export interface StoryState {
   statement: StatementChoice;
   /** Why Harbour House's value was chosen. Plain text, kept for the session only. */
   reason?: string;
+  /** The sample statement has been opened for reading. Changes no figure. */
+  opened?: boolean;
 }
 
 /** The longest reason the panel accepts. */
@@ -505,8 +510,11 @@ export function readState(storage: StorageLike | undefined = defaultStorage()): 
     const parsed: unknown = JSON.parse(raw);
     if (!isState(parsed)) return startState;
     const state: StoryState = { harbour: parsed.harbour, statement: parsed.statement };
-    const reason = cleanReason((parsed as { reason?: unknown }).reason);
-    return reason ? { ...state, reason } : state;
+    const extra = parsed as { reason?: unknown; opened?: unknown };
+    const reason = cleanReason(extra.reason);
+    if (reason) state.reason = reason;
+    if (extra.opened === true) state.opened = true;
+    return state;
   } catch {
     return startState;
   }
@@ -542,4 +550,94 @@ export function changeLine(before: StoryState, after: StoryState): string {
   const [ha, hb] = [harbourIn(before), harbourIn(after)];
   if (ha.status !== hb.status) return `Status is now ${statusWords[hb.status]}`;
   return `Net worth stays at ${money(b)}`;
+}
+
+// Add a statement and Check the figures
+
+/** Expected next: Private funds leaves once its statement is added. */
+export function expectedFor(state: StoryState) {
+  return expectedStatements.filter((e) => !(state.statement === "added" && e.id === newStatement.holding));
+}
+
+/** Added recently: the new statement leads once added. */
+export function recentFor(state: StoryState) {
+  const added = {
+    document: newStatement.source,
+    holding: holdingsFor(state).find((h) => h.id === newStatement.holding)!.name,
+    figures: sampleFile.figures,
+    by: newStatement.added.by,
+    on: newStatement.added.on,
+  };
+  return state.statement === "added" ? [added, ...recentStatements] : [...recentStatements];
+}
+
+export type LineId = "header" | "opening" | "contributions" | "distributions" | "gain" | "closing";
+
+/** A figure as printed on the page: "31,500,000", or "(900,000)" for money out. */
+function printed(thousands: number) {
+  const plain = pounds(Math.abs(thousands)).slice(1);
+  return thousands < 0 ? `(${plain})` : plain;
+}
+
+/** The lines on the statement page. The money returned is faint. */
+export function pageLines() {
+  const s = newStatement;
+  return [
+    { id: "opening" as const, label: "Opening balance", amount: printed(s.opening) },
+    { id: "contributions" as const, label: "Contributions", amount: printed(s.contributions) },
+    { id: "distributions" as const, label: "Distributions", amount: printed(-s.distributionsOptions[0]), faint: true },
+    { id: "gain" as const, label: "Net gain", amount: printed(s.gain) },
+    { id: "closing" as const, label: "Closing balance", amount: printed(s.closing), strong: true },
+  ];
+}
+
+/** What Soupah read. `distributions` is the figure confirmed, or null while unsure. */
+export function readRows(distributions: number | null) {
+  const s = newStatement;
+  const holding = baseHoldings.find((h) => h.id === s.holding)!.name;
+  return [
+    { id: "header" as const, label: "Holding", value: holding },
+    { id: "header" as const, label: "Dated", value: shortDate(s.dated) },
+    { id: "opening" as const, label: "Opening value", value: pounds(s.opening) },
+    { id: "contributions" as const, label: "Money added", value: pounds(s.contributions) },
+    { id: "distributions" as const, label: "Money returned", value: distributions === null ? "Not sure" : pounds(distributions), unsure: distributions === null },
+    { id: "gain" as const, label: "Gain", value: pounds(s.gain) },
+    { id: "closing" as const, label: "Closing value", value: pounds(s.closing) },
+  ];
+}
+
+/** The check under the figures, and the pill beside the title. */
+export function checkMessage(distributions: number | null) {
+  if (distributions === null) {
+    return { kind: "confirm" as const, pill: "1 to confirm", text: "Confirm the figure above and Soupah will check the total." };
+  }
+  const c = checkStatement(distributions);
+  if (!c.addsUp) {
+    return {
+      kind: "gap" as const,
+      pill: "Does not add up",
+      text: `Does not add up. The figures come to ${pounds(c.computed)}, but the closing value is ${pounds(c.closing)}: a ${pounds(c.gap)} gap. Look at the faint figure again.`,
+    };
+  }
+  return { kind: "ok" as const, pill: "All checked", text: `All checked. The figures add up to the closing value, ${pounds(c.closing)}.` };
+}
+
+/** "What this will change": each row before and after adding the statement. */
+export function statementEffects(state: StoryState) {
+  const next: StoryState = { ...state, statement: "added" };
+  const [a, b] = [summarise(state), summarise(next)];
+  const find = (st: StoryState) => holdingsFor(st).find((h) => h.id === newStatement.holding)!;
+  const [ha, hb] = [find(state), find(next)];
+  return [
+    { label: ha.name, before: money(ha.value), after: money(hb.value) },
+    { label: "Net worth", before: money(a.netWorth), after: money(b.netWorth) },
+    { label: "Proven by documents", before: `${a.proven.percent}%`, after: `${b.proven.percent}%` },
+    { label: "Status", before: statusWords[ha.status], after: statusWords[hb.status] },
+  ];
+}
+
+/** The message after adding: "Private funds is now £32.10m". */
+export function statementMessage(state: StoryState): string {
+  const h = holdingsFor({ ...state, statement: "added" }).find((x) => x.id === newStatement.holding)!;
+  return `${h.name} is now ${money(h.value)}`;
 }

@@ -298,18 +298,21 @@ export const latestStatements = [
 
 /** Statements expected next, on Add a statement. */
 export const expectedStatements = [
-  { holding: "Private funds", document: "Quarterly report", due: "Due now" },
-  { holding: "Art", document: "New valuation", due: "Late" },
-  { holding: "Cash", document: "Bank statement", due: "1 Jan" },
-  { holding: "Listed shares and bonds", document: "Custodian statement", due: "2 Jan" },
+  { id: "privateFunds", holding: "Private funds", document: "Quarterly report", due: "Due now", late: false },
+  { id: "art", holding: "Art", document: "New valuation", due: "Late", late: true },
+  { id: "cash", holding: "Cash", document: "Bank statement", due: "1 Jan", late: false },
+  { id: "shares", holding: "Listed shares and bonds", document: "Custodian statement", due: "2 Jan", late: false },
 ] as const;
 
 /** Statements added recently, on Add a statement. */
 export const recentStatements = [
-  { name: "Listed shares and bonds", figures: 9, by: "Ruth", on: "2 Dec" },
-  { name: "Cash", figures: 6, by: "Ruth", on: "1 Dec" },
-  { name: "Lender valuation", detail: "Harbour House", figures: 3, by: "Ruth", on: "20 Nov" },
+  { document: "Custodian statement", holding: "Listed shares and bonds", figures: 9, by: "Ruth", on: "2 Dec" },
+  { document: "Bank statement", holding: "Cash", figures: 6, by: "Ruth", on: "1 Dec" },
+  { document: "Lender valuation", holding: "Harbour House", figures: 3, by: "Ruth", on: "20 Nov" },
 ] as const;
+
+/** The sample statement as it shows while being read. */
+export const sampleFile = { name: "Capital account, November.pdf", looksLike: "Private funds", figures: 5 };
 
 /** Problems settled recently, on the Review list. */
 export const settledRecently = [

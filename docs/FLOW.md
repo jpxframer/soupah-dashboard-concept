@@ -53,7 +53,9 @@ A family sees its net worth. One house has two values. Someone settles it and th
 
 **Add a statement**
 - Use the sample statement: starts the reading steps. Reading takes about 3 seconds and can be cancelled.
-- Dropping or choosing a real file is cut, so the demo never touches anyone's documents. Keep the drop area look with one button.
+- Dropping or choosing a real file is cut, so the demo never touches anyone's documents. Keep the drop area look with one button. Its words say this: "Try it with a sample statement", and that the demo never opens files from your computer. No "Take a photo".
+- Reading now only appears once reading starts. Each step shows as it finishes. Once read, Check the figures becomes the main button.
+- Once added, the drop area says so and links to Holdings.
 - Check the figures: `/add/check`.
 - Once the statement is added, Private funds leaves Expected next and joins Added recently.
 
@@ -61,9 +63,11 @@ A family sees its net worth. One house has two values. Someone settles it and th
 - Choosing a row highlights the same line on the page, and the other way round.
 - £800,000: "Does not add up", a £100,000 gap, and Add stays off.
 - £900,000: "All checked", and Add turns on.
+- The two answers stay on screen, so the answer can be changed.
+- Choosing a row or a line works by mouse, touch and keyboard.
 - "What this will change" comes from the current state, not fixed numbers.
-- Add to holdings: goes to `/holdings` with the message "Private funds is now £32.10m" and Undo. The row shows "was £31.50m".
-- If the statement was already added, `/add/check` says so and links to Holdings.
+- Add to holdings: goes to `/holdings` with the message "Private funds is now £32.10m", the net worth line under it, and Undo. The row shows "was £31.50m".
+- If the statement was already added, `/add/check` says so and links to Holdings. If the sample statement has not been opened yet, it says so and offers "Use the sample statement".
 
 **Review list**
 - Choose a value opens the same panel. Add a valuation and Add a value go to `/add`.
