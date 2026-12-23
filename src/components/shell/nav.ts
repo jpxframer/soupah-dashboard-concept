@@ -70,3 +70,11 @@ export const statusSquare: Record<Status, string> = {
 
 /** Route for finding a holding: Holdings with its search field focused. */
 export const FIND_HREF = "/holdings?find=1";
+
+/** Sent when Find a holding is used, so Holdings focuses its search even if it is already open. */
+export const FIND_EVENT = "find-holding";
+
+export function askToFind() {
+  // After the page change has started, so a Holdings page that is already open hears it.
+  window.setTimeout(() => window.dispatchEvent(new Event(FIND_EVENT)), 0);
+}

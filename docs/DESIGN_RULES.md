@@ -42,6 +42,8 @@ The loading shimmer is allowed. It is the only gradient besides the secondary bu
 
 In Choose a value, the stretch between the two dots is #B3382C at 40% opacity.
 
+In Holdings, the No value square uses #ECECEC, not the design file's #E9E9E9.
+
 In "How much is proven", a status with nothing in it keeps its row but shows "None" in muted text, with no percentage, and is left out of the coloured bar. Never show £0.00m or 0%.
 
 ## Type

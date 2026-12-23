@@ -5,6 +5,7 @@
 
 import {
   AS_OF,
+  barNames,
   changeDocuments,
   expectedStatements,
   recentStatements,
@@ -647,4 +648,93 @@ export function keptAppraisalNote(state: StoryState) {
   if (state.harbour !== "appraisal" || !state.reason) return null;
   const { chosen } = harbourValues;
   return { footer: `Chosen by ${chosen.by}, ${chosen.on}`, note: state.reason };
+}
+
+// Holdings
+
+export type StatusFilter = Status | "all";
+export type GroupBy = "kind" | "owner";
+
+/** The status filters, in order, with how many holdings each has. A status with none is left out. */
+export function statusFilters(state: StoryState) {
+  const all = holdingsFor(state);
+  const order: Status[] = ["verified", "estimated", "disputed", "outdated", "none"];
+  return [
+    { id: "all" as StatusFilter, count: all.length },
+    ...order.map((st) => ({ id: st as StatusFilter, count: all.filter((h) => h.status === st).length })).filter((f) => f.count > 0),
+  ];
+}
+
+/** True when a holding matches what was typed: name, owner, source or kind, any case. */
+export function matchesQuery(h: LiveHolding, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return [h.name, h.owner, h.source, h.kind].some((field) => field.toLowerCase().includes(q));
+}
+
+/** The rows on Holdings after filtering and searching, grouped, with subtotals. */
+export function holdingsView(state: StoryState, filter: StatusFilter, query: string, by: GroupBy) {
+  const owned = summarise(state).owned;
+  const rows = holdingsFor(state).filter((h) => (filter === "all" || h.status === filter) && matchesQuery(h, query));
+  const groups: { name: string; total: number; rows: LiveHolding[] }[] = [];
+  for (const h of rows) {
+    const name = by === "kind" ? h.kind : h.owner;
+    let group = groups.find((g) => g.name === name);
+    if (!group) groups.push((group = { name, total: 0, rows: [] }));
+    group.rows.push(h);
+    group.total += h.value ?? 0;
+  }
+  const total = sum(rows);
+  return {
+    rows,
+    groups,
+    /** Counted value of the rows shown. */
+    total,
+    owned,
+    /** Share of everything owned, for a row's bar: the true share, never scaled. */
+    share: (h: LiveHolding) => (h.value === null ? null : h.value / owned),
+  };
+}
+
+/** One block per holding with a value, in table order, each its true share of everything owned. */
+export function barBlocks(state: StoryState) {
+  const owned = summarise(state).owned;
+  return counted(holdingsFor(state)).map((h) => ({
+    id: h.id,
+    name: h.name,
+    short: barNames[h.id] ?? null,
+    value: h.value!,
+    status: h.status,
+    share: h.value! / owned,
+    percent: percentOf(h.value!, owned),
+  }));
+}
+
+/** A spreadsheet cell: quoted when needed, and never read as a formula. */
+function cell(value: string | number): string {
+  let text = String(value);
+  if (typeof value === "string" && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+/** The rows shown, as a CSV file that opens cleanly in Excel. Values are whole pounds. */
+export function holdingsCsv(rows: LiveHolding[], owned: number): string {
+  const head = ["Holding", "Kind", "Owner", "Source", "Dated", "Status", "Share of everything owned", "Value (£)"];
+  const lines = rows.map((h) => [
+    h.name,
+    h.kind,
+    h.owner,
+    h.source,
+    h.dated,
+    statusWords[h.status],
+    h.value === null ? "Not counted" : `${percentOf(h.value, owned)}%`,
+    h.value === null ? "Not counted" : h.value * 1000,
+  ]);
+  // The byte order mark tells Excel the file is UTF-8, so £ shows correctly.
+  return "\uFEFF" + [head, ...lines].map((line) => line.map(cell).join(",")).join("\r\n") + "\r\n";
+}
+
+/** "holdings-2026-11-30.csv": named after the date the figures are at. */
+export function csvFileName(): string {
+  return `holdings-${AS_OF}.csv`;
 }

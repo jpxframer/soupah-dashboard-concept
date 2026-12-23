@@ -8,7 +8,7 @@ import { AddIcon, SearchNormal1Icon } from "@/lib/icons";
 import { reviewItems, summarise } from "@/lib/story";
 import { useStory } from "@/lib/use-story";
 import { FamilyMenu } from "./family-menu";
-import { FIND_HREF, navItems, statusSquare, type CountKey } from "./nav";
+import { askToFind, FIND_HREF, navItems, statusSquare, type CountKey } from "./nav";
 import { goToCard, goToTop } from "./scroll";
 
 const rowClass =
@@ -87,6 +87,7 @@ export function Sidebar({ open, onClose, closeRef }: Props) {
 
       <Link
         href={FIND_HREF}
+        onClick={askToFind}
         className="my-3.5 flex h-[38px] items-center gap-[11px] rounded-[10px] bg-fill pr-1.5 pl-2.5 text-muted"
       >
         <SearchNormal1Icon className="flex-none" />

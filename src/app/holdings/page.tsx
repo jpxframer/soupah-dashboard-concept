@@ -1,5 +1,5 @@
-import { HoldingsPlaceholder } from "@/components/screens/placeholders";
+import { Holdings } from "@/components/screens/holdings";
 
 export default function HoldingsRoute() {
-  return <HoldingsPlaceholder />;
+  return <Holdings />;
 }

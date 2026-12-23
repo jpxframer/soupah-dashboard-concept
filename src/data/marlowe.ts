@@ -280,6 +280,14 @@ export const changeDocuments = {
   },
 } as const;
 
+/** Short labels inside the big blocks of the Holdings bar. */
+export const barNames: Partial<Record<HoldingId, string>> = {
+  shares: "Shares",
+  cash: "Cash",
+  privateFunds: "Funds",
+  company: "Company",
+};
+
 /** Short names for the What changed chart. */
 export const shortNames: Partial<Record<HoldingId, string>> = {
   shares: "Shares",
