@@ -76,6 +76,10 @@ A family sees its net worth. One house has two values. Someone settles it and th
 **Review list**
 - Choose a value opens the same panel. Add a valuation and Add a value go to `/add`.
 - When only two items are left, the text and totals follow.
+- Saving a value here does not scroll. The Harbour House card goes, and focus moves to the message, which has Undo.
+- How much is in doubt: one block per item that has a value, each its true share of everything owned. The boat says Not counted.
+- Settled recently: once a Harbour House value is chosen, it joins the top as "The lender value was chosen" or "The appraisal was kept", by Ruth, 3 Dec. Undo and Restart demo take it away.
+- How old is each value: one row per counted value, the oldest first, with the three other properties as one row. A year fills 30% of the track. Green runs up to the limit, amber past it, and a black mark shows when a new one is needed. Less than a month old reads "Up to date".
 
 **Holdings**
 - Status filters, search and Kind or Owner grouping all work together. The bar, total and table follow.

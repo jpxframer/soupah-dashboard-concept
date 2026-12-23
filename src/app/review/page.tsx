@@ -1,5 +1,5 @@
-import { ReviewPlaceholder } from "@/components/screens/placeholders";
+import { ReviewList } from "@/components/screens/review-list";
 
 export default function ReviewRoute() {
-  return <ReviewPlaceholder />;
+  return <ReviewList />;
 }

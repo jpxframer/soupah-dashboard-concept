@@ -322,6 +322,12 @@ export const recentStatements = [
 /** The sample statement as it shows while being read. */
 export const sampleFile = { name: "Capital account, November.pdf", looksLike: "Private funds", figures: 5 };
 
+/** The page each review item rests on, on the Review list. */
+export const reviewPages = {
+  art: 1,
+  boat: 4,
+} as const;
+
 /** Problems settled recently, on the Review list. */
 export const settledRecently = [
   { holding: "Listed shares and bonds", what: "A missing page was added", by: "Ruth", on: "2 Dec" },
