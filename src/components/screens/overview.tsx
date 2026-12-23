@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useChooseValue } from "@/components/shell/choose-value";
 import {
   AS_OF,
   loans,
@@ -290,6 +291,7 @@ function Holdings() {
 
 function NeedsReview() {
   const { state } = useStory();
+  const choose = useChooseValue();
   const items = reviewText(state);
 
   return (
@@ -314,8 +316,9 @@ function NeedsReview() {
             <span className="block text-muted">{item.detail}</span>
           </span>
           {item.action.kind === "choose" ? (
-            // The Choose a value panel arrives in step 5.
-            <Button className="max-sm:basis-full">{item.action.label}</Button>
+            <Button data-choose-value onClick={(e) => choose(e.currentTarget)} className="max-sm:basis-full">
+              {item.action.label}
+            </Button>
           ) : (
             <ButtonLink href="/add" className="max-sm:basis-full">
               {item.action.label}

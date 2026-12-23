@@ -107,3 +107,22 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Short, calm entrances. Reduced motion turns them off (above). */
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}

@@ -192,8 +192,12 @@ export const otherProperties = {
 
 /** The two values for Harbour House. */
 export const harbourValues = {
-  appraisal: { value: 8_200, source: "Appraisal", dated: "2026-03-12", page: 6 },
-  lender: { value: 7_400, source: "Lender valuation", dated: "2026-11-18", page: 2 },
+  appraisal: { value: 8_200, source: "Appraisal", dated: "2026-03-12", page: 6, note: "after a visit" },
+  lender: { value: 7_400, source: "Lender valuation", dated: "2026-11-18", page: 2, note: "done without a visit" },
+  /** The loan secured on Harbour House, thousands of pounds. */
+  loan: 4_000,
+  /** When the value was chosen, for What changed. */
+  chosen: { by: "Ruth", on: "3 Dec" },
 } as const;
 
 /**
@@ -214,6 +218,8 @@ export const newStatement = {
   distributionsOptions: [900, 800] as const,
   gain: 1_200,
   closing: 32_100,
+  /** Who added it, for What changed. */
+  added: { by: "Ruth", on: "3 Dec" },
   /** How it shows in Latest statements once added. */
   latest: { name: "Capital account", holding: "Private funds", added: "3 Dec" },
 };
@@ -273,6 +279,14 @@ export const changeDocuments = {
     added: { by: "Ruth", on: "1 Dec" },
   },
 } as const;
+
+/** Short names for the What changed chart. */
+export const shortNames: Partial<Record<HoldingId, string>> = {
+  shares: "Shares",
+  cash: "Cash",
+  privateFunds: "Private funds",
+  harbour: "Harbour House",
+};
 
 /** Latest statements on the Overview, newest first. */
 export const latestStatements = [

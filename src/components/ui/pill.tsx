@@ -1,12 +1,7 @@
 import type { Status } from "@/data/marlowe";
+import { statusWords } from "@/lib/format";
 
-export const statusLabel: Record<Status, string> = {
-  verified: "Verified",
-  estimated: "Estimated",
-  disputed: "Disputed",
-  outdated: "Out of date",
-  none: "No value",
-};
+export const statusLabel: Record<Status, string> = statusWords;
 
 const colours: Record<Status, string> = {
   verified: "bg-verified-bg text-verified",

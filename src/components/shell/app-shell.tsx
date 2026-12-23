@@ -8,6 +8,8 @@ import { FamilyMenu } from "./family-menu";
 import { FIND_HREF } from "./nav";
 import { getScroller } from "./scroll";
 import { Sidebar } from "./sidebar";
+import { ChooseValueProvider } from "./choose-value";
+import { ToastProvider } from "./toast";
 
 /** Keys that scroll, and elements that use those keys themselves. */
 const SCROLL_KEYS = new Set([" ", "PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown"]);
@@ -98,6 +100,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [menuOpen, closeMenu]);
 
   return (
+    <ToastProvider>
+    <ChooseValueProvider>
     <div className="flex min-h-dvh flex-col md:h-dvh md:flex-row md:overflow-hidden">
       <div inert={menuOpen} className="flex items-center gap-2 px-3 pt-3 md:hidden">
         <FamilyMenu variant="top" />
@@ -128,5 +132,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
     </div>
+    </ChooseValueProvider>
+    </ToastProvider>
   );
 }
