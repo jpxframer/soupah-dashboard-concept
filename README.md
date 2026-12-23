@@ -35,3 +35,12 @@ npm run dev
 ```
 
 Open http://localhost:3200. The app always runs on port 3200.
+
+## Tests
+
+```bash
+npm test            # the maths, every total in docs/SAMPLE_DATA.md
+npm run test:e2e    # the whole story in a browser, on desktop and phone
+```
+
+The browser test needs a browser once: `npx playwright install chromium`. With Edge or Chrome already installed, `PW_CHANNEL=msedge npm run test:e2e` uses that instead.
