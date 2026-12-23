@@ -4,7 +4,8 @@
 // Words and counts still come from the state, never typed by hand.
 
 import { holdings } from "@/data/marlowe";
-import { reviewItems, summarise } from "@/lib/story";
+import { money } from "@/lib/format";
+import { holdingsFor, reviewItems, summarise } from "@/lib/story";
 import { useStory } from "@/lib/use-story";
 import { Page, Placeholder } from "@/components/shell/page";
 
@@ -33,9 +34,13 @@ export function OverviewPlaceholder({ view }: { view: "empty" | "loading" }) {
 export function HoldingsPlaceholder() {
   const { state } = useStory();
   const s = summarise(state);
+  const funds = holdingsFor(state).find((h) => h.id === "privateFunds")!;
   return (
     <Page title="Holdings" subtitle={`${s.holdingCount} holdings, ${s.valuedCount} with a value`}>
-      <Placeholder title="Holdings">{later(7)}</Placeholder>
+      <Placeholder title="Holdings">
+        {later(7)} Until then: Private funds {money(funds.value)}
+        {funds.was !== undefined ? `, was ${money(funds.was)}` : ""}.
+      </Placeholder>
     </Page>
   );
 }

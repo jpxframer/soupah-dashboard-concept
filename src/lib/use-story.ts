@@ -52,11 +52,17 @@ export function useStory() {
     (statement: StatementChoice) => setState({ ...getSnapshot(), statement }),
     [],
   );
+  const setOpened = useCallback((opened: boolean) => {
+    const next: StoryState = { ...getSnapshot() };
+    if (opened) next.opened = true;
+    else delete next.opened;
+    setState(next);
+  }, []);
   const restart = useCallback(() => {
     clearState();
     setState(startState);
     clearState();
   }, []);
 
-  return { state, setHarbour, setStatement, restart };
+  return { state, setHarbour, setStatement, setOpened, restart };
 }

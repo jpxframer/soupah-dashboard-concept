@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Sora } from "next/font/google";
 import { AppShell } from "@/components/shell/app-shell";
 import "./globals.css";
@@ -14,6 +14,9 @@ const sora = Sora({
   subsets: ["latin"],
   weight: "300",
 });
+
+// Lets the phone button bar keep clear of a home bar.
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export const metadata: Metadata = {
   title: "Wealth dashboard concept by Promise James",

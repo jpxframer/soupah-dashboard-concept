@@ -8,6 +8,7 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { change, longDate, money, pounds, shortDate, signedMoney } from "@/lib/format";
 import {
   changeDocumentsFor,
+  keptAppraisalNote,
   movedHeadline,
   summarise,
   unmovedRows,
@@ -23,6 +24,7 @@ export function WhatChanged() {
   const s = summarise(state);
   const { up, down } = s.changes;
   const unmoved = unmovedRows(state);
+  const kept = keptAppraisalNote(state);
   const docs = changeDocumentsFor(state);
 
   return (
@@ -68,6 +70,15 @@ export function WhatChanged() {
                   <span className="block text-[13px] text-muted">
                     {h.source}, {shortDate(h.dated)}
                   </span>
+                  {h.id === "harbour" && kept && (
+                    <>
+                      <span className="mt-1 block text-[13px] text-muted">{kept.footer}</span>
+                      <span className="block text-[13px] [overflow-wrap:anywhere] whitespace-pre-line">
+                        <span className="sr-only">Reason: </span>
+                        {kept.note}
+                      </span>
+                    </>
+                  )}
                 </span>
                 <span>{money(h.value)}</span>
               </li>
