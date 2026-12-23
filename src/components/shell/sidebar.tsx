@@ -1,0 +1,148 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useSyncExternalStore, type MouseEvent, type Ref } from "react";
+import { family, holdings, loans } from "@/data/marlowe";
+import { AddIcon, SearchNormal1Icon } from "@/lib/icons";
+import { reviewItems, summarise } from "@/lib/story";
+import { useStory } from "@/lib/use-story";
+import { FamilyMenu } from "./family-menu";
+import { FIND_HREF, navItems, statusSquare, type CountKey } from "./nav";
+
+const rowClass =
+  "flex h-[38px] items-center gap-[11px] whitespace-nowrap rounded-[10px] px-2.5 max-md:h-[46px] max-md:text-base";
+
+const subscribeNothing = () => () => {};
+
+/** ⌘K on a Mac, Ctrl K everywhere else. */
+function useShortcutLabel() {
+  return useSyncExternalStore(
+    subscribeNothing,
+    () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K"),
+    () => "⌘K",
+  );
+}
+
+interface Props {
+  /** Phone and tablet: the sidebar is open as a full screen menu. */
+  open: boolean;
+  onClose: (returnFocus?: boolean) => void;
+  closeRef?: Ref<HTMLButtonElement>;
+}
+
+export function Sidebar({ open, onClose, closeRef }: Props) {
+  const path = usePathname();
+  const { state } = useStory();
+  const summary = summarise(state);
+  const review = reviewItems(state);
+  const shortcut = useShortcutLabel();
+
+  const counts: Record<CountKey, number> = {
+    holdings: summary.holdingCount,
+    statements: summary.statements,
+    loans: loans.length,
+  };
+
+  // Any link inside closes the phone menu.
+  const closeOnLink = (e: MouseEvent) => {
+    if (open && (e.target as HTMLElement).closest("a")) onClose();
+  };
+
+  return (
+    <aside
+      id="main-menu"
+      aria-label="Main menu"
+      onClick={closeOnLink}
+      {...(open ? { role: "dialog", "aria-modal": true } : {})}
+      className={`flex w-full flex-col bg-page p-3 md:sticky md:top-0 md:flex md:h-dvh md:min-h-[760px] md:w-[264px] md:flex-none ${
+        open ? "max-md:fixed max-md:inset-0 max-md:z-10 max-md:overflow-auto" : "max-md:hidden"
+      }`}
+    >
+      <div className="flex items-center gap-2">
+        <FamilyMenu variant="side" onChoose={() => onClose()} />
+        {open && (
+          <button
+            ref={closeRef}
+            type="button"
+            aria-label="Close menu"
+            onClick={() => onClose(true)}
+            className="grid size-12 flex-none place-items-center rounded-[14px] bg-surface text-ink-strong shadow-[0_0_0_1px_var(--color-line),0_1px_2px_rgba(40,40,40,.05)] md:hidden"
+          >
+            <AddIcon className="rotate-45" />
+          </button>
+        )}
+      </div>
+
+      <Link
+        href={FIND_HREF}
+        className="my-3.5 flex h-[38px] items-center gap-[11px] rounded-[10px] bg-fill pr-1.5 pl-2.5 text-muted"
+      >
+        <SearchNormal1Icon className="flex-none" />
+        <span className="flex-1">Find a holding</span>
+        <kbd className="rounded-[7px] bg-surface px-1.5 py-[3px] font-sans text-xs text-ink-strong max-md:hidden">
+          {shortcut}
+        </kbd>
+      </Link>
+
+      <nav aria-label="Main" className="flex flex-1 flex-col gap-0.5">
+        {navItems.map((item) => {
+          const active = item.match?.(path) ?? false;
+          const Icon = active ? item.activeIcon : item.icon;
+          return (
+            <Link
+              key={item.label}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={`${rowClass} ${
+                active
+                  ? "bg-surface font-medium text-ink shadow-[0_0_0_1px_var(--color-line),0_1px_2px_rgba(40,40,40,.05)]"
+                  : "text-ink-strong hover:bg-fill"
+              }`}
+            >
+              <Icon className="flex-none" />
+              {item.label}
+              {item.count && (
+                <span className="ml-auto min-w-6 rounded-lg bg-fill px-[7px] py-0.5 text-center text-xs font-medium max-md:text-[13px]">
+                  {counts[item.count]}
+                </span>
+              )}
+            </Link>
+          );
+        })}
+
+        <Link
+          href="/review"
+          aria-current={path === "/review" ? "page" : undefined}
+          className={`block px-2.5 pt-[22px] pb-2 text-[13px] hover:text-ink ${
+            path === "/review" ? "font-medium text-ink" : "text-muted"
+          }`}
+        >
+          Needs review
+        </Link>
+        {review.map((r) => (
+          <Link key={r.id} href={`/review#${r.id}`} className={`${rowClass} text-ink-strong hover:bg-fill`}>
+            <span aria-hidden="true" className={`mx-[5px] size-2.5 flex-none rounded-[3px] ${statusSquare[r.status]}`} />
+            {holdings.find((h) => h.id === r.id)?.name}
+          </Link>
+        ))}
+      </nav>
+
+      <div className="flex items-center gap-[11px] px-2.5 pt-2.5 pb-1">
+        <span
+          aria-hidden="true"
+          className="grid size-[34px] place-items-center rounded-full bg-brand-soft text-xs font-semibold text-brand"
+        >
+          {family.user
+            .split(" ")
+            .map((w) => w[0])
+            .join("")}
+        </span>
+        <span className="leading-[1.35]">
+          <span className="block font-medium">{family.user}</span>
+          <span className="block text-[13px] text-muted">{family.role}</span>
+        </span>
+      </div>
+    </aside>
+  );
+}

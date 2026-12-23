@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Sora } from "next/font/google";
+import { AppShell } from "@/components/shell/app-shell";
 import "./globals.css";
 
 const geist = Geist({
@@ -24,7 +25,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-GB" className={`${geist.variable} ${sora.variable}`}>
-      <body className="min-h-dvh">{children}</body>
+      <body className="min-h-dvh">
+        <AppShell>{children}</AppShell>
+      </body>
     </html>
   );
 }
