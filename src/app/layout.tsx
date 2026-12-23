@@ -18,11 +18,19 @@ const sora = Sora({
 // Lets the phone button bar keep clear of a home bar.
 export const viewport: Viewport = { viewportFit: "cover" };
 
+// Share images need a full address. On Vercel it is the live site; here, the dev server.
+const site = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3200";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(site),
   title: "Wealth dashboard concept by Promise James",
   description:
     "A family office dashboard concept: what do we own, and can I trust this number? The family and all figures are invented.",
   robots: { index: false, follow: false },
+  // X uses the share image (opengraph-image.tsx) when the card is large.
+  twitter: { card: "summary_large_image" },
 };
 
 // Runs before the first paint. The server cannot see the saved choices, so
